@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Administration</span>
+    <h1>System overview</h1>
+    <p class="muted">Review vendor applications, monitor stalls, and keep an eye on order activity.</p>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-ghost btn-small" href="{{ url_for('admin.orders') }}">Monitor orders</a>
+    <a class="btn btn-primary" href="{{ url_for('admin.applicants') }}">Review applicants</a>
+  </div>
+</div>
+
+<section class="stat-grid stat-grid-four">
+  <article class="stat-card stat-students">
+    <span class="stat-icon">🎓</span>
+    <div><strong>{{ user_counts.get('student', 0) }}</strong><span>Students</span></div>
+    <small>Registered accounts</small>
+  </article>
+  <article class="stat-card stat-vendors">
+    <span class="stat-icon">👩‍🍳</span>
+    <div><strong>{{ user_counts.get('vendor', 0) }}</strong><span>Vendors</span></div>
+    <small>{{ stall_count }} food stall{{ '' if stall_count == 1 else 's' }}</small>
+  </article>
+  <article class="stat-card stat-products">
+    <span class="stat-icon">🍽️</span>
+    <div><strong>{{ product_count }}</strong><span>Active products</span></div>
+    <small>Across the catalog</small>
+  </article>
+  <article class="stat-card stat-pending">
+    <span class="stat-icon">📝</span>
+    <div><strong>{{ pending_applicants }}</strong><span>Pending applicants</span></div>
+    <small>{{ 'Waiting for your review' if pending_applicants else 'Nothing waiting' }}</small>
+  </article>
+</section>
+
+<div class="admin-split">
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="tiny-label">Workflow</span><h2>Orders by status</h2></div>
+      <a href="{{ url_for('admin.orders') }}">View all</a>
+    </div>
+    <div class="status-summary-grid">
+      {% for status in ['PENDING', 'PREPARING', 'READY', 'COMPLETED', 'CANCELLED'] %}
+        <a class="status-summary status-summary-{{ status|lower }}" href="{{ url_for('admin.orders', status=status) }}">
+          <span>{{ status|status_label }}</span>
+          <strong>{{ order_counts.get(status, 0) }}</strong>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <aside class="low-stock-panel">
+    <div class="panel-heading">
+      <div><span class="tiny-label">Stock watch</span><h2>Low stock</h2></div>
+      <a href="{{ url_for('admin.stalls') }}">Stalls</a>
+    </div>
+    {% if low_stock %}
+      <div class="low-stock-list">
+        {% for product in low_stock %}
+          <div class="low-stock-item">
+            <div><strong>{{ product['name'] }}</strong><small>{{ product['stall_name'] }}</small></div>
+            <span class="stock-count {{ 'stock-critical' if product['stock'] == 0 else '' }}">{{ product['stock'] }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state compact-empty"><p>No active products are low on stock.</p></div>
+    {% endif %}
+  </aside>
+</div>
+
+<section class="section">
+  <div class="section-heading">
+    <div><span class="eyebrow">Recent activity</span><h2>Latest orders</h2></div>
+  </div>
+  {% if recent_orders %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Order</th><th>Student</th><th>Stall</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th><th></th></tr></thead>
+          <tbody>
+            {% for order in recent_orders %}
+              <tr>
+                <td><a class="order-number-link" href="{{ url_for('admin.order_detail', order_id=order['id']) }}">{{ order['order_number'] }}</a></td>
+                <td>{{ order['student_name'] }}</td>
+                <td>{{ order['stall_name'] }}</td>
+                <td><strong>{{ order['total']|peso }}</strong></td>
+                <td><span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span></td>
+                <td><span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span></td>
+                <td class="muted">{{ order['created_at']|pretty_datetime }}</td>
+                <td><a class="btn btn-ghost btn-tiny" href="{{ url_for('admin.order_detail', order_id=order['id']) }}">Open</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state"><span class="empty-icon">📊</span><h3>No order activity yet</h3><p>Orders will appear here as students check out.</p></div>
+  {% endif %}
+</section>
+
+<section class="quick-links-grid">
+  <a class="quick-link" href="{{ url_for('admin.users') }}"><span>👥</span><div><strong>Manage users</strong><p>Students, vendors, and administrators</p></div><span>→</span></a>
+  <a class="quick-link" href="{{ url_for('admin.applicants') }}"><span>📝</span><div><strong>Review applicants</strong><p>Approve or reject vendor stalls</p></div><span>→</span></a>
+  <a class="quick-link" href="{{ url_for('admin.orders') }}"><span>🧾</span><div><strong>Monitor orders</strong><p>Track every stall’s pickup queue</p></div><span>→</span></a>
+</section>
+{% endblock %}

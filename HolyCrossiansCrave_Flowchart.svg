@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="black"/></marker>
+  </defs>
+
+  <!-- Main -->
+  <rect x="380" y="70" width="80" height="60" rx="15" ry="15" fill="#e6c6f0" stroke="#8a6aa8" stroke-width="2"/>
+  <text x="420" y="105" text-anchor="middle" font-size="16" fill="#333">Main</text>
+
+  <!-- Output menu -->
+  <rect x="380" y="120" width="240" height="60" fill="#c8eac8" stroke="#6aa86a" stroke-width="2"/>
+  <text x="500" y="155" text-anchor="middle" font-size="14" fill="#333">Enter 1 for Login, 2 for Register, 3 for Exit:</text>
+
+  <!-- Input -->
+  <polygon points="380,200 620,200 660,260 380,260" fill="#bcd6f5" stroke="#5a8ac2" stroke-width="2"/>
+  <text x="500" y="280" text-anchor="middle" font-size="16" fill="#333">Input userInput</text>
+
+  <!-- If 1: userInput = 1 -->
+  <polygon points="400,300 560,300 560,360 400,360" fill="#f8c8c8" stroke="#b86a6a" stroke-width="2"/>
+  <text x="480" y="335" text-anchor="middle" font-size="16" fill="#333">userInput = 1</text>
+
+  <!-- Output Login -->
+  <rect x="380" y="400" width="160" height="50" fill="#c8eac8" stroke="#6aa86a" stroke-width="2"/>
+  <text x="480" y="435" text-anchor="middle" font-size="14" fill="#333">Login</text>
+
+  <!-- End Login -->
+  <rect x="400" y="460" width="80" height="50" fill="#e6c6f0" stroke="#8a6aa8" stroke-width="2"/>
+  <text x="440" y="455" text-anchor="middle" font-size="16" fill="#333">End</text>
+
+  <!-- If 2: userInput = 2 -->
+  <polygon points="560,320 720,320 720,380 560,380" fill="#f8c8c8" stroke="#b86a6a" stroke-width="2"/>
+  <text x="640" y="355" text-anchor="middle" font-size="16" fill="#333">userInput = 2</text>
+
+  <!-- Output Register -->
+  <rect x="560" y="400" width="160" height="50" fill="#c8eac8" stroke="#6aa86a" stroke-width="2"/>
+  <text x="640" y="435" text-anchor="middle" font-size="14" fill="#333">Register</text>
+
+  <!-- End Register -->
+  <rect x="560" y="480" width="80" height="50" fill="#e6c6f0" stroke="#8a6aa8" stroke-width="2"/>
+  <text x="600" y="455" text-anchor="middle" font-size="16" fill="#333">End</text>
+
+  <!-- If 3: userInput = 3 -->
+  <polygon points="680,320 840,320 840,380 680,380" fill="#f8c8c8" stroke="#b86a6a" stroke-width="2"/>
+  <text x="730" y="355" text-anchor="middle" font-size="16" fill="#333">userInput = 3</text>
+
+  <!-- Output Exit -->
+  <rect x="680" y="400" width="160" height="50" fill="#c8eac8" stroke="#6aa86a" stroke-width="2"/>
+  <text x="760" y="435" text-anchor="middle" font-size="14" fill="#333">Exit</text>
+
+  <!-- End Exit -->
+  <rect x="680" y="480" width="80" height="50" fill="#e6c6f0" stroke="#8a6aa8" stroke-width="2"/>
+  <text x="720" y="455" text-anchor="middle" font-size="16" fill="#333">End</text>
+
+  <!-- Invalid choice -->
+  <rect x="800" y="400" width="160" height="50" fill="#c8eac8" stroke="#6aa86a" stroke-width="2"/>
+  <text x="880" y="435" text-anchor="middle" font-size="14" fill="#333">Invalid choice</text>
+
+  <!-- End Invalid -->
+  <rect x="800" y="480" width="80" height="50" fill="#e6c6f0" stroke="#8a6aa8" stroke-width="2"/>
+  <text x="840" y="455" text-anchor="middle" font-size="16" fill="#333">End</text>
+
+  <!-- Connections -->
+  <line x1="420" y1="130" x2="510" y2="150" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="510" y1="260" x2="500" y2="280" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="500" y1="360" x2="400" y2="320" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="480" y1="360" x2="400" y2="400" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="480" y1="400" x2="400" y2="460" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="560" y1="380" x2="560" y2="400" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="560" y1="400" x2="560" y2="480" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="680" y1="380" x2="680" y2="400" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="680" y1="400" x2="680" y2="480" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="800" y1="400" x2="800" y2="480" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+</svg>

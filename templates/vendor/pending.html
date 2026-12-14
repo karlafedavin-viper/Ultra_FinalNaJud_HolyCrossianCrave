@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Vendor application · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<section class="auth-shell auth-shell-register">
+  <div class="auth-visual">
+    <div class="auth-visual-copy">
+      <div class="auth-brand">
+        <img class="auth-brand-logo" src="{{ url_for('static', filename='img/holycrossianscrave-logo-light.png') }}" alt="HolyCrossiansCrave">
+        <span class="auth-brand-school">Holy Cross of Davao College, Inc. · Davao City</span>
+      </div>
+      <span class="eyebrow eyebrow-light">Vendor applications</span>
+      <h1>One quick review,<br><em>then you’re open.</em></h1>
+      <p>An administrator checks every stall application so students only see approved campus vendors.</p>
+      <div class="auth-points">
+        <span>📝 Stall name review</span>
+        <span>✅ Admin approval</span>
+        <span>🍽️ Menu tools after approval</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-card-wrap">
+    <div class="auth-card">
+      {% if g.user['approval_status'] == 'pending' %}
+        <span class="eyebrow">Application received</span>
+        <h2>Waiting for admin approval</h2>
+        <p class="muted">
+          Thanks, {{ g.user['name'].split()[0] }}. Your application for
+          <strong>{{ g.user['requested_stall_name'] or 'your food stall' }}</strong>
+          is with the administrator.
+        </p>
+        <div class="inline-alert">
+          <strong>What happens next</strong>
+          <p>Once approved, you can set up your stall details, upload a logo, add products, and manage orders.</p>
+        </div>
+        <p class="auth-switch">You can close this page and log back in later to check your status.</p>
+      {% else %}
+        <span class="eyebrow">Application update</span>
+        <h2>Application not approved</h2>
+        <p class="muted">
+          Your vendor application for
+          <strong>{{ g.user['requested_stall_name'] or 'a food stall' }}</strong>
+          was not approved.
+        </p>
+        <div class="inline-alert">
+          <strong>Need help?</strong>
+          <p>Contact the HolyCrossiansCrave administrator if you think this was a mistake or want to apply again.</p>
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('auth.logout') }}" class="stack-form">
+        <button class="btn btn-ghost btn-block" type="submit">Log out</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

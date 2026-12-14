@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied · HolyCrossiansCrave{% endblock %}
+{% block content %}
+<section class="error-page">
+  <span class="error-code">403</span>
+  <h1>That area is off-limits</h1>
+  <p>Your account does not have permission to view this page. Vendors can only manage their own stall, and students have their own ordering area.</p>
+  <a class="btn btn-primary" href="{{ url_for('student.index') }}">Return to dashboard</a>
+</section>
+{% endblock %}

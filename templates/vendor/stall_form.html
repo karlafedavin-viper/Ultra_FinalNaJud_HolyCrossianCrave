@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}My stall · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+{% set available_checked = (form.get('is_available') if request.method == 'POST' else stall['is_available']) %}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('vendor.dashboard') }}">Dashboard</a><span aria-hidden="true">/</span><span>My stall</span>
+</nav>
+
+<div class="form-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Stall profile</span>
+      <h1>My stall</h1>
+      <p class="muted">This is what students see on the homepage and your stall page.</p>
+    </div>
+    <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.products') }}">Manage products</a>
+  </div>
+
+  <form method="post" class="panel form-panel" enctype="multipart/form-data">
+    <label class="field">
+      <span>Stall name</span>
+      <input type="text" name="name" value="{{ form.get('name', stall['name']) }}" required placeholder="e.g. Siomai Stall">
+    </label>
+    <label class="field">
+      <span>Description</span>
+      <textarea name="description" rows="4" maxlength="200" placeholder="What does this stall serve?">{{ form.get('description', stall['description']) }}</textarea>
+      <small class="field-hint">Up to 200 characters. Shown on the student homepage and stall page.</small>
+    </label>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Stall logo</span>
+        <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif">
+        <small class="field-hint">Optional. PNG, JPG, WEBP, or GIF, up to 5 MB.</small>
+      </label>
+      <div class="field">
+        <span>Current logo</span>
+        {% if stall['image'] %}
+          <img class="photo-preview" src="{{ url_for('static', filename=stall['image']) }}" alt="{{ stall['name'] }} logo">
+          <label class="check-inline">
+            <input type="checkbox" name="remove_logo" value="1"> Remove current logo
+          </label>
+        {% else %}
+          <span class="photo-placeholder">{{ stall['name']|stall_icon }}</span>
+          <small class="field-hint">No logo uploaded yet; the emoji is used as a fallback.</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <label class="check-card">
+      <input type="checkbox" name="is_available" value="1" {{ 'checked' if available_checked }}>
+      <span>
+        <strong>Stall is open</strong>
+        <small>Unavailable stalls stay visible to you and the admin, but students cannot place new orders.</small>
+      </span>
+    </label>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('vendor.dashboard') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">Save stall</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

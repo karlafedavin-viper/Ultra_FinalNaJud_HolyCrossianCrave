@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}{{ stall['name'] }} · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('student.stalls') }}">Stalls</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ stall['name'] }}</span>
+</nav>
+
+<section class="stall-hero">
+  {% if stall['image'] %}
+    <img class="stall-hero-photo" src="{{ url_for('static', filename=stall['image']) }}" alt="{{ stall['name'] }} logo">
+  {% else %}
+    <div class="stall-hero-icon" aria-hidden="true">{{ stall['name']|stall_icon }}</div>
+  {% endif %}
+  <div class="stall-hero-copy">
+    <div class="stall-title-row">
+      <h1>{{ stall['name'] }}</h1>
+      <span class="badge {{ 'badge-ready' if stall['is_available'] else 'badge-cancelled' }}">
+        {{ 'Open now' if stall['is_available'] else 'Unavailable' }}
+      </span>
+    </div>
+    <p>{{ stall['description'] }}</p>
+  </div>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('student.cart') }}">View cart{% if cart_count %} · {{ cart_count }}{% endif %}</a>
+</section>
+
+{% if cart['stall_id'] and cart['stall_id'] != stall['id'] %}
+  <div class="inline-alert">
+    <span>🧺</span>
+    <p>Your cart currently contains items from another stall. One checkout can only include one stall.</p>
+    <a href="{{ url_for('student.cart') }}">Review cart</a>
+  </div>
+{% endif %}
+
+<section class="catalog-toolbar">
+  <form class="catalog-search" method="get" action="{{ url_for('student.stall_detail', stall_id=stall['id']) }}">
+    <div class="search-input-wrap">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" name="q" value="{{ query }}" placeholder="Search this menu…" aria-label="Search this menu">
+    </div>
+    <select name="sort" aria-label="Sort products">
+      <option value="name" {{ 'selected' if sort_key == 'name' }}>Name A–Z</option>
+      <option value="price_asc" {{ 'selected' if sort_key == 'price_asc' }}>Price: low to high</option>
+      <option value="price_desc" {{ 'selected' if sort_key == 'price_desc' }}>Price: high to low</option>
+    </select>
+    <label class="check-inline" title="Sort by name, then match the exact product name">
+      <input type="checkbox" name="exact" value="1" {{ 'checked' if exact }}>
+      Exact name
+    </label>
+    <button class="btn btn-dark btn-small" type="submit">Apply</button>
+  </form>
+</section>
+
+<div class="result-meta">
+  <p><strong>{{ products|length }}</strong> product{{ '' if products|length == 1 else 's' }} · {{ search_mode }}</p>
+  <span class="meta-chip">sorted catalog</span>
+</div>
+
+<div class="product-grid">
+  {% for product in products %}
+    <article class="product-card {{ 'product-unavailable' if product['stock'] == 0 or not stall['is_available'] }}">
+      <div class="product-visual">
+        {% if product['image'] %}
+          <img class="product-photo" src="{{ url_for('static', filename=product['image']) }}" alt="{{ product['name'] }}">
+        {% else %}
+          <span class="product-letter">{{ product['name'][0] }}</span>
+        {% endif %}
+        {% if product['stock'] == 0 %}
+          <span class="stock-flag stock-out">Out of stock</span>
+        {% elif product['stock'] <= 5 %}
+          <span class="stock-flag">Only {{ product['stock'] }} left</span>
+        {% endif %}
+      </div>
+      <div class="product-body">
+        <h3>{{ product['name'] }}</h3>
+        <p>{{ product['description'] }}</p>
+        <div class="product-footer">
+          <div class="price-block">
+            <strong>{{ product['price']|peso }}</strong>
+            <span>{{ product['stock'] }} in stock</span>
+          </div>
+          {% if product['stock'] > 0 and stall['is_available'] %}
+            <form method="post" action="{{ url_for('student.cart_add') }}" class="add-form">
+              <input type="hidden" name="product_id" value="{{ product['id'] }}">
+              <label class="qty-field">
+                <span class="sr-only">Quantity for {{ product['name'] }}</span>
+                <input type="number" name="quantity" value="1" min="1" max="{{ product['stock'] }}" inputmode="numeric">
+              </label>
+              <button class="btn btn-primary btn-small" type="submit">Add</button>
+            </form>
+          {% else %}
+            <button class="btn btn-disabled btn-small" type="button" disabled>Unavailable</button>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  {% else %}
+    <div class="empty-state empty-state-wide">
+      <span class="empty-icon">🔍</span>
+      <h3>No matching products</h3>
+      <p>Try a different search term or turn off “Exact name”.</p>
+      <a class="btn btn-ghost" href="{{ url_for('student.stall_detail', stall_id=stall['id']) }}">Reset menu</a>
+    </div>
+  {% endfor %}
+</div>
+
+
+{% endblock %}

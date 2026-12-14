@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Something went wrong · HolyCrossiansCrave{% endblock %}
+{% block content %}
+<section class="error-page">
+  <span class="error-code">500</span>
+  <h1>The kitchen hit a snag</h1>
+  <p>Something unexpected happened while processing this request. Please try again.</p>
+  <a class="btn btn-primary" href="{{ url_for('student.index') }}">Back to HolyCrossiansCrave</a>
+</section>
+{% endblock %}

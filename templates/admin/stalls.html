@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Stalls · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Administration</span>
+    <h1>Food stalls</h1>
+    <p class="muted">Review each stall read-only, message its vendor, or delete a stall without order history.</p>
+  </div>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('admin.applicants') }}">Review applicants</a>
+</div>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Stall directory</span>
+      <h2>Registered stalls</h2>
+    </div>
+    <span class="meta-chip">{{ stalls|length }} stall{{ '' if stalls|length == 1 else 's' }}</span>
+  </div>
+
+  <div class="admin-card-grid">
+    {% for stall in stalls %}
+      <article class="admin-stall-card">
+        <div class="admin-stall-top">
+          <span class="stall-emoji">
+            {% if stall['image'] %}
+              <img class="stall-logo-thumb" src="{{ url_for('static', filename=stall['image']) }}" alt="{{ stall['name'] }} logo">
+            {% else %}
+              {{ stall['name']|stall_icon }}
+            {% endif %}
+          </span>
+          <span class="badge {{ 'badge-ready' if stall['is_available'] else 'badge-cancelled' }}">{{ 'Open' if stall['is_available'] else 'Unavailable' }}</span>
+        </div>
+        <h2>{{ stall['name'] }}</h2>
+        <p>{{ stall['description'] or 'No description yet.' }}</p>
+
+        <div class="stall-vendor-block">
+          {% if stall['vendor_name'] %}
+            <span class="tiny-label">Vendor</span>
+            <strong>{{ stall['vendor_name'] }}</strong>
+            <span>{{ stall['vendor_email'] }}</span>
+          {% else %}
+            <span class="tiny-label">Vendor</span>
+            <strong>Not assigned</strong>
+            <span class="muted">Waiting for an approved vendor.</span>
+          {% endif %}
+        </div>
+
+        <div class="admin-stall-stats">
+          <span><strong>{{ stall['product_count'] }}</strong> products</span>
+          <span><strong>{{ stall['order_count'] }}</strong> orders</span>
+        </div>
+
+        <div class="row-actions">
+          <a class="btn btn-ghost btn-tiny" href="{{ url_for('admin.stall_detail', stall_id=stall['id']) }}">Open stall</a>
+          <form method="post" action="{{ url_for('admin.stall_delete', stall_id=stall['id']) }}" onsubmit="return confirm('Delete this stall? This is blocked if the stall has order history.');">
+            <button class="link-button link-danger" type="submit">Delete</button>
+          </form>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state empty-state-wide"><span class="empty-icon">🏪</span><h3>No stalls yet</h3><p>Approve a vendor application to create the first stall.</p></div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

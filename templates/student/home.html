@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Food stalls · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<section class="student-hero">
+  <div class="student-hero-copy">
+    <span class="eyebrow">Order ahead, skip the line</span>
+    <h1>What’s good<br>on campus <em>today?</em></h1>
+    <p>Pick a stall, choose your favorites, and pay in cash when you collect your order.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#stalls">Browse stalls</a>
+      <a class="btn btn-ghost" href="{{ url_for('student.orders') }}">View my orders</a>
+    </div>
+    <div class="hero-stats">
+      <div><strong>{{ stalls|selectattr('is_available')|list|length }}</strong><span>open stalls</span></div>
+      <div><strong>{{ stalls|sum(attribute='product_count') }}</strong><span>menu items</span></div>
+      <div><strong>₱</strong><span>cash on pickup</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="stalls">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Campus kitchens</span>
+      <h2>Choose your stall</h2>
+    </div>
+    <p class="muted section-note">Each checkout is limited to one stall, so your food is prepared together and stays hot.</p>
+  </div>
+
+  <div class="stall-grid">
+    {% for stall in stalls %}
+      {% if stall['is_available'] %}
+        <a class="stall-card" href="{{ url_for('student.stall_detail', stall_id=stall['id']) }}">
+      {% else %}
+        <div class="stall-card stall-card-closed">
+      {% endif %}
+        <div class="stall-card-top stall-tone-{{ (loop.index0 % 4) + 1 }}">
+          {% if stall['image'] %}
+            <img class="stall-photo" src="{{ url_for('static', filename=stall['image']) }}" alt="{{ stall['name'] }} logo">
+          {% else %}
+            <span class="stall-emoji">{{ stall['name']|stall_icon }}</span>
+          {% endif %}
+          <span class="badge {{ 'badge-ready' if stall['is_available'] else 'badge-cancelled' }}">
+            {{ 'Open now' if stall['is_available'] else 'Unavailable' }}
+          </span>
+        </div>
+        <div class="stall-card-body">
+          <h3>{{ stall['name'] }}</h3>
+          <p>{{ stall['description'] }}</p>
+          <div class="stall-meta">
+            <span>{{ stall['product_count'] }} items</span>
+          </div>
+          {% if stall['is_available'] %}
+            <span class="card-link">Explore menu <span aria-hidden="true">→</span></span>
+          {% else %}
+            <span class="card-link muted">Check back later</span>
+          {% endif %}
+        </div>
+      {% if stall['is_available'] %}
+        </a>
+      {% else %}
+        </div>
+      {% endif %}
+    {% else %}
+      <div class="empty-state">
+        <span class="empty-icon">🍽️</span>
+        <h3>No stalls yet</h3>
+        <p>Vendor stalls appear here once an administrator approves their application.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% endblock %}

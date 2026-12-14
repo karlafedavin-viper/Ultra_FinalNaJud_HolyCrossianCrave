@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Sales tracking · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">{{ g.user['stall_name'] }}</span>
+    <h1>Sales Tracking Periods</h1>
+    <p class="muted">Sales keep accumulating across days until you start a new record. Only you can close the current period.</p>
+  </div>
+  <form method="post" action="{{ url_for('vendor.sales_new_record') }}" onsubmit="return confirm('Save the current record to Sales History and start a new tracking period at zero?');">
+    <button class="btn btn-primary" type="submit">New Record</button>
+  </form>
+</div>
+
+<section class="sales-current panel">
+  <div class="sales-current-head">
+    <div>
+      <span class="eyebrow">Current tracking period</span>
+      <h2>Started {{ current['started_at']|pretty_datetime }}</h2>
+      <p class="muted">This record stays open until you click <strong>New Record</strong>.</p>
+    </div>
+    <span class="badge badge-ready">Open</span>
+  </div>
+
+  <div class="sales-metrics">
+    <article class="sales-metric">
+      <span>Money collected</span>
+      <strong>{{ current['total_collected']|peso }}</strong>
+      <small>Total paid sales in this period</small>
+    </article>
+    <article class="sales-metric">
+      <span>Total items sold</span>
+      <strong>{{ current['total_items'] }}</strong>
+      <small>Across {{ items|length }} product{{ '' if items|length == 1 else 's' }}</small>
+    </article>
+  </div>
+
+  <div class="section-heading sales-table-heading">
+    <div>
+      <span class="eyebrow">Products sold</span>
+      <h2>Product breakdown</h2>
+    </div>
+  </div>
+
+  {% if items %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Product name</th><th>Number of items sold</th><th>Total quantity sold</th><th>Sales total</th></tr></thead>
+          <tbody>
+            {% for item in items %}
+              <tr>
+                <td><strong>{{ item['product_name'] }}</strong></td>
+                <td>{{ item['sale_count'] }}</td>
+                <td>{{ item['quantity'] }}</td>
+                <td>{{ item['total']|peso }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <th>Total</th>
+              <th>{{ items|sum(attribute='sale_count') }}</th>
+              <th>{{ current['total_items'] }}</th>
+              <th>{{ current['total_collected']|peso }}</th>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">🧾</span>
+      <p>No paid sales in this period yet. Confirmed cash payments will appear here.</p>
+    </div>
+  {% endif %}
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Saved records</span>
+      <h2>Sales History</h2>
+    </div>
+    <span class="meta-chip">{{ history|length }} saved record{{ '' if history|length == 1 else 's' }}</span>
+  </div>
+
+  {% if history %}
+    <div class="history-list">
+      {% for entry in history %}
+        <details class="history-card">
+          <summary>
+            <span class="history-dates">
+              <strong>{{ entry['period']['started_at']|pretty_datetime }}</strong>
+              <small>to {{ entry['period']['ended_at']|pretty_datetime }}</small>
+            </span>
+            <span class="history-totals">
+              <span><strong>{{ entry['period']['total_collected']|peso }}</strong><small>collected</small></span>
+              <span><strong>{{ entry['period']['total_items'] }}</strong><small>items sold</small></span>
+            </span>
+          </summary>
+          {% if entry['items'] %}
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead><tr><th>Product name</th><th>Number of items sold</th><th>Total quantity sold</th><th>Sales total</th></tr></thead>
+                <tbody>
+                  {% for item in entry['items'] %}
+                    <tr>
+                      <td>{{ item['product_name'] }}</td>
+                      <td>{{ item['sale_count'] }}</td>
+                      <td>{{ item['quantity'] }}</td>
+                      <td>{{ item['total']|peso }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <p class="muted history-empty">No sales were recorded in this period.</p>
+          {% endif %}
+        </details>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">🗂️</span>
+      <h3>No saved records yet</h3>
+      <p>Click <strong>New Record</strong> to save the current period to history and start fresh.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

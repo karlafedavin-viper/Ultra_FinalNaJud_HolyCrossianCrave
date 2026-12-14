@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: holycrossianscrave
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 --access-logfile -
+    healthCheckPath: /login
+    autoDeployTrigger: commit
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: FLASK_ENV
+        value: production
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+
+# This free demo uses the service's ephemeral filesystem for SQLite and new
+# uploads. The database and user-uploaded photos reset when Render redeploys or
+# restarts the instance. For persistent data, use a paid instance with a disk
+# mounted at /var/data and set:
+#   HOLYCROSSIANSCRAVE_DATABASE=/var/data/holycrossianscrave.sqlite
+#   HOLYCROSSIANSCRAVE_UPLOADS=/var/data/uploads

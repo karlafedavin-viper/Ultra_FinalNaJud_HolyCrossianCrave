@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order['order_number'] }} · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+{% set step_map = {'PENDING': 0, 'PREPARING': 1, 'READY': 2, 'COMPLETED': 3} %}
+{% set current_step = step_map.get(order['status'], -1) %}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('student.orders') }}">My orders</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ order['order_number'] }}</span>
+</nav>
+
+<div class="order-heading">
+  <div>
+    <span class="eyebrow">Order details</span>
+    <h1>{{ order['order_number'] }}</h1>
+    <p class="muted">Placed {{ order['created_at']|pretty_datetime }} · {{ order['stall_name'] }}</p>
+  </div>
+  <div class="order-heading-actions">
+    <span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span>
+    <span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span>
+    <a class="btn btn-ghost btn-small" href="{{ url_for('student.receipt', order_id=order['id']) }}">View receipt</a>
+  </div>
+</div>
+
+{% if order['status'] == 'CANCELLED' %}
+  <div class="cancelled-banner">
+    <span class="empty-icon">✕</span>
+    <div>
+      <h2>This order was cancelled</h2>
+      <p>Any reserved stock has been returned to the stall. You can place a new order any time.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('student.stalls') }}">Order again</a>
+  </div>
+{% else %}
+  <section class="status-panel">
+    <div class="status-panel-heading">
+      <div>
+        <span class="tiny-label">Live progress</span>
+        <h2>
+          {% if order['status'] == 'PENDING' %}Waiting for the stall to accept your order
+          {% elif order['status'] == 'PREPARING' %}Your food is being prepared
+          {% elif order['status'] == 'READY' %}Ready for pickup — head to the stall
+          {% else %}Completed. Enjoy your meal!
+          {% endif %}
+        </h2>
+      </div>
+      <span class="status-live"><span class="live-dot"></span> In-app updates</span>
+    </div>
+    <div class="status-stepper">
+      {% set steps = [('PENDING', 'Placed', 'Order received'), ('PREPARING', 'Preparing', 'Kitchen is on it'), ('READY', 'Ready', 'Collect and pay'), ('COMPLETED', 'Complete', 'All done')] %}
+      {% for key, label, caption in steps %}
+        <div class="status-step {{ 'step-done' if loop.index0 < current_step else ('step-current' if loop.index0 == current_step else '') }}">
+          <span class="step-circle">
+            {% if loop.index0 < current_step %}✓{% elif loop.index0 == current_step %}●{% else %}{{ loop.index }}{% endif %}
+          </span>
+          <div>
+            <strong>{{ label }}</strong>
+            <small>{{ caption }}</small>
+          </div>
+        </div>
+        {% if not loop.last %}<span class="step-connector {{ 'connector-done' if loop.index0 < current_step }}"></span>{% endif %}
+      {% endfor %}
+    </div>
+    {% if order['status'] == 'READY' %}
+      <div class="pickup-callout">
+        <span>💵</span>
+        <p>Please bring <strong>{{ order['total']|peso }}</strong> in cash. Show order <strong>{{ order['order_number'] }}</strong> at {{ order['stall_name'] }}.</p>
+      </div>
+    {% endif %}
+  </section>
+{% endif %}
+
+<div class="order-detail-layout">
+  <section class="order-main">
+    <div class="panel">
+      <div class="panel-heading">
+        <h2>Order items</h2>
+        <span class="muted">{{ items|sum(attribute='quantity') }} item{{ '' if items|sum(attribute='quantity') == 1 else 's' }}</span>
+      </div>
+      <div class="review-lines">
+        {% for item in items %}
+          <div class="review-line">
+            <span class="review-qty">{{ item['quantity'] }}×</span>
+            <div>
+              <strong>{{ item['product_name'] }}</strong>
+              <small>{{ item['unit_price']|peso }} each</small>
+            </div>
+            <strong>{{ item['subtotal']|peso }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="review-total"><span>Total</span><strong>{{ order['total']|peso }}</strong></div>
+    </div>
+
+    <div class="panel">
+      <h2>Receipt information</h2>
+      <dl class="detail-list">
+        <div><dt>Order number</dt><dd>{{ order['order_number'] }}</dd></div>
+        <div><dt>Placed on</dt><dd>{{ order['created_at']|pretty_datetime }}</dd></div>
+        <div><dt>Last update</dt><dd>{{ order['updated_at']|pretty_datetime }}</dd></div>
+        <div><dt>Payment method</dt><dd>{{ order['payment_method'] }}</dd></div>
+        <div><dt>Payment status</dt><dd>{{ order['payment_status']|status_label }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <aside class="order-aside">
+    <div class="summary-card">
+      <span class="eyebrow">Pickup</span>
+      <h2>{{ order['stall_name'] }}</h2>
+      <p class="muted">{{ order['stall_description'] }}</p>
+      <div class="pickup-code">{{ order['order_number'] }}</div>
+      <p class="tiny-label center">Show this order number at the stall</p>
+      <div class="summary-divider"></div>
+      <div class="summary-row"><span>Payment</span><span>CASH ON PICKUP</span></div>
+      <div class="summary-row"><span>Payment status</span><span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span></div>
+      <div class="summary-total"><span>Amount due</span><strong>{{ order['total']|peso }}</strong></div>
+
+      {% if order['status'] == 'PENDING' %}
+        <form method="post" action="{{ url_for('student.cancel_order', order_id=order['id']) }}" onsubmit="return confirm('Cancel this order? Reserved stock will be restored.');">
+          <button class="btn btn-ghost btn-block btn-danger-text" type="submit">Cancel pending order</button>
+        </form>
+      {% endif %}
+      <a class="btn btn-ghost btn-block" href="{{ url_for('student.notifications') }}">View notifications</a>
+    </div>
+
+    <div class="help-card">
+      <span aria-hidden="true">🔔</span>
+      <h3>Stay updated</h3>
+      <p>Status changes appear here and in your notifications whenever the vendor updates your order.</p>
+    </div>
+  </aside>
+</div>
+{% endblock %}

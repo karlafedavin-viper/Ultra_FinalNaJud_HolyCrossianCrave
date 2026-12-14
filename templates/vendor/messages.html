@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Messages · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">{{ g.user['stall_name'] }}</span>
+    <h1>Messages from admin</h1>
+    <p class="muted">Updates and instructions from the HolyCrossiansCrave administrator.</p>
+  </div>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.dashboard') }}">Back to dashboard</a>
+</div>
+
+{% if messages %}
+  <div class="message-list">
+    {% for message in messages %}
+      <article class="message-item">
+        <div class="message-topline">
+          <strong>{{ message['admin_name'] or 'Administrator' }}</strong>
+          <small class="muted">{{ message['created_at']|pretty_datetime }}</small>
+        </div>
+        <div class="message-body">{{ message['body'] }}</div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">
+    <span class="empty-icon">📬</span>
+    <h3>No messages yet</h3>
+    <p>Messages from the administrator will appear here.</p>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<flowgorithm fileversion="3.0">
+    <attributes>
+        <attribute name="name" value="HolyCrossiansCrave (hand-build version)"/>
+        <attribute name="authors" value="HolyCrossiansCrave"/>
+        <attribute name="about" value="Short-label version of the HolyCrossiansCrave system flowchart: login, role routing, student order, vendor sales, admin approval, logout."/>
+    </attributes>
+    <function name="Main" type="None" variable="">
+        <parameters/>
+        <body>
+            <declare name="email" type="String" array="False" size=""/>
+            <declare name="password" type="String" array="False" size=""/>
+            <declare name="role" type="String" array="False" size=""/>
+            <declare name="approved" type="Boolean" array="False" size=""/>
+            <declare name="cartOK" type="Boolean" array="False" size=""/>
+            <declare name="approve" type="Boolean" array="False" size=""/>
+            <declare name="qty" type="Integer" array="False" size=""/>
+            <declare name="stock" type="Integer" array="False" size=""/>
+            <declare name="tries" type="Integer" array="False" size=""/>
+            <declare name="cash" type="Integer" array="False" size=""/>
+            <declare name="paid" type="Integer" array="False" size=""/>
+            <declare name="total" type="Integer" array="False" size=""/>
+            <output expression="&quot;Login page&quot;" newline="True"/>
+            <assign variable="tries" expression="0"/>
+            <assign variable="role" expression="&quot;guest&quot;"/>
+            <assign variable="approved" expression="False"/>
+            <assign variable="stock" expression="10"/>
+            <do expression="role = &quot;guest&quot; and tries &lt; 3"><assign variable="tries" expression="tries + 1"/><output expression="&quot;Email:&quot;" newline="True"/><input variable="email"/><output expression="&quot;Password:&quot;" newline="True"/><input variable="password"/><output expression="&quot;Checking login&quot;" newline="True"/><if expression="email = &quot;student@holycrossianscrave.test&quot; and password = &quot;Student123!&quot;"><then><assign variable="role" expression="&quot;student&quot;"/></then><else/></if><if expression="email = &quot;siomai@holycrossianscrave.test&quot; and password = &quot;Siomai123!&quot;"><then><assign variable="role" expression="&quot;vendor&quot;"/><assign variable="approved" expression="True"/></then><else/></if><if expression="email = &quot;newvendor@holycrossianscrave.test&quot; and password = &quot;New123!&quot;"><then><assign variable="role" expression="&quot;vendor&quot;"/><assign variable="approved" expression="False"/></then><else/></if><if expression="email = &quot;admin@holycrossianscrave.test&quot; and password = &quot;Admin123!&quot;"><then><assign variable="role" expression="&quot;admin&quot;"/></then><else/></if><if expression="role = &quot;guest&quot;"><then><output expression="&quot;Wrong email or password&quot;" newline="True"/></then><else/></if></do>
+            <if expression="role = &quot;guest&quot;"><then><output expression="&quot;Too many attempts&quot;" newline="True"/></then><else><output expression="&quot;Load role&quot;" newline="True"/><if expression="role = &quot;student&quot;"><then><output expression="&quot;Browse stalls&quot;" newline="True"/><output expression="&quot;Search / sort&quot;" newline="True"/><assign variable="cartOK" expression="False"/><do expression="cartOK = False"><output expression="&quot;Qty:&quot;" newline="True"/><input variable="qty"/><if expression="qty &gt;= 1 and qty &lt;= stock"><then><assign variable="cartOK" expression="True"/></then><else><output expression="&quot;Stock: &quot; &amp; stock &amp; &quot; item(s)&quot;" newline="True"/></else></if></do><output expression="&quot;Create order&quot;" newline="True"/><assign variable="stock" expression="stock - qty"/><assign variable="total" expression="qty * 25"/><output expression="&quot;Receipt: &quot; &amp; qty &amp; &quot; x Siomai = P&quot; &amp; total" newline="True"/></then><else/></if><if expression="role = &quot;vendor&quot;"><then><if expression="approved = True"><then><output expression="&quot;Vendor home&quot;" newline="True"/><output expression="&quot;Manage stall&quot;" newline="True"/><output expression="&quot;Orders / cash&quot;" newline="True"/><output expression="&quot;Cash:&quot;" newline="True"/><input variable="cash"/><output expression="&quot;Paid:&quot;" newline="True"/><input variable="paid"/><output expression="&quot;Sales: P&quot; &amp; cash &amp; &quot; from &quot; &amp; paid &amp; &quot; order(s)&quot;" newline="True"/></then><else><output expression="&quot;Wait approval&quot;" newline="True"/></else></if></then><else/></if><if expression="role = &quot;admin&quot;"><then><output expression="&quot;Admin home&quot;" newline="True"/><output expression="&quot;Applications&quot;" newline="True"/><output expression="&quot;Approve? True/False:&quot;" newline="True"/><input variable="approve"/><if expression="approve = True"><then><output expression="&quot;Create stall&quot;" newline="True"/></then><else><output expression="&quot;Reject&quot;" newline="True"/></else></if><output expression="&quot;Users / stalls&quot;" newline="True"/></then><else/></if><output expression="&quot;Log out&quot;" newline="True"/></else></if>
+        </body>
+    </function>
+</flowgorithm>

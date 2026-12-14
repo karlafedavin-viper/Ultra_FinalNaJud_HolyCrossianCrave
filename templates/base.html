@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HolyCrossiansCrave — pre-order from your campus canteen and pick up when it's ready.">
+  <title>{% block title %}HolyCrossiansCrave{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/hcdc-seal.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="{% block body_class %}{% if g.user %}app-page{% endif %}{% endblock %}">
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="{{ url_for('student.index') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='img/holycrossianscrave-logo.png') }}" alt="HolyCrossiansCrave">
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+
+      <nav class="nav-links" id="site-nav" aria-label="Main navigation">
+        {% if g.user %}
+          {% if g.user['role'] == 'student' %}
+            <a href="{{ url_for('student.stalls') }}" class="{{ 'active' if request.endpoint in ['student.stalls', 'student.stall_detail'] }}">Stalls</a>
+            <a href="{{ url_for('student.cart') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('student.cart') or request.endpoint == 'student.checkout' }}">
+              Cart{% if cart_count %}<span class="nav-pill">{{ cart_count }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('student.orders') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('student.order') }}">Orders</a>
+          {% elif g.user['role'] == 'vendor' %}
+            {% if g.user['approval_status'] == 'approved' %}
+              <a href="{{ url_for('vendor.dashboard') }}" class="{{ 'active' if request.endpoint == 'vendor.dashboard' }}">Dashboard</a>
+              <a href="{{ url_for('vendor.orders') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vendor.order') }}">Orders</a>
+              <a href="{{ url_for('vendor.products') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vendor.product') }}">Products</a>
+              <a href="{{ url_for('vendor.sales') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('vendor.sales') }}">Sales</a>
+              <a href="{{ url_for('vendor.stall_edit') }}" class="{{ 'active' if request.endpoint == 'vendor.stall_edit' }}">My stall</a>
+              <a href="{{ url_for('vendor.messages') }}" class="{{ 'active' if request.endpoint == 'vendor.messages' }}">
+                Messages{% if vendor_unread_messages %}<span class="nav-pill nav-pill-alert">{{ vendor_unread_messages }}</span>{% endif %}
+              </a>
+            {% else %}
+              <a href="{{ url_for('vendor.pending') }}" class="{{ 'active' if request.endpoint == 'vendor.pending' }}">Application</a>
+            {% endif %}
+          {% else %}
+            <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if request.endpoint == 'admin.dashboard' }}">Dashboard</a>
+            <a href="{{ url_for('admin.orders') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.order') }}">Orders</a>
+            <a href="{{ url_for('admin.applicants') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.applicant') }}">
+              Applicants{% if pending_applicant_count %}<span class="nav-pill nav-pill-alert">{{ pending_applicant_count }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('admin.stalls') }}" class="{{ 'active' if request.endpoint in ['admin.stalls', 'admin.stall_detail'] }}">Stalls</a>
+            <a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('admin.user') }}">Users</a>
+          {% endif %}
+          <a href="{{ url_for('student.notifications') }}" class="notification-link {{ 'active' if request.endpoint and request.endpoint.startswith('student.notif') }}">
+            <span aria-hidden="true">🔔</span>
+            <span class="nav-label">Notifications</span>
+            {% if unread_count %}<span class="nav-pill nav-pill-alert">{{ unread_count }}</span>{% endif %}
+          </a>
+          <div class="nav-user">
+            <span class="role-chip role-{{ g.user['role'] }}">{{ g.user['role'] }}</span>
+            <span class="nav-user-name">{{ g.user['name'].split()[0] }}</span>
+            <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form">
+              <button class="link-button" type="submit">Log out</button>
+            </form>
+          </div>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="{{ 'active' if request.endpoint == 'auth.login' }}">Log in</a>
+          <a href="{{ url_for('auth.register') }}" class="nav-cta">Create account</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <span class="flash-icon" aria-hidden="true">
+                {% if category == 'success' %}✓{% elif category == 'error' %}!{% else %}i{% endif %}
+              </span>
+              <span>{{ message }}</span>
+              <button type="button" class="flash-close" aria-label="Dismiss message">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-shell">
+      <div>
+        <span class="footer-brand">
+          <img src="{{ url_for('static', filename='img/holycrossianscrave-logo-light.png') }}" alt="HolyCrossiansCrave">
+        </span>
+        <p>Holy Cross of Davao College, Inc. · Skip the line. Pre-order, pick up, and enjoy your break.</p>
+      </div>
+      <p class="footer-meta">Cash on pickup · One stall per checkout · {{ app_year }}</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const toggle = document.querySelector('.nav-toggle');
+      const nav = document.getElementById('site-nav');
+      if (toggle && nav) {
+        toggle.addEventListener('click', function () {
+          const open = nav.classList.toggle('nav-open');
+          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      }
+
+      document.querySelectorAll('.flash-close').forEach(function (button) {
+        button.addEventListener('click', function () {
+          const flash = button.closest('.flash');
+          if (flash) flash.remove();
+        });
+      });
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

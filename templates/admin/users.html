@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Users · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Administration</span>
+    <h1>Users</h1>
+    <p class="muted">Browse every account, or filter to student and vendor users.</p>
+  </div>
+</div>
+
+<nav class="filter-tabs" aria-label="User filters">
+  <a class="filter-tab {{ 'active' if role_filter == 'all' }}" href="{{ url_for('admin.users') }}">
+    All users <span>{{ total_count }}</span>
+  </a>
+  <a class="filter-tab {{ 'active' if role_filter == 'student' }}" href="{{ url_for('admin.users', role='student') }}">
+    Student users <span>{{ counts.get('student', 0) }}</span>
+  </a>
+  <a class="filter-tab {{ 'active' if role_filter == 'vendor' }}" href="{{ url_for('admin.users', role='vendor') }}">
+    Vendor users <span>{{ counts.get('vendor', 0) }}</span>
+  </a>
+</nav>
+
+<section class="table-card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Stall</th><th>Orders</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+        {% for user in users %}
+          <tr>
+            <td>
+              <strong>{{ user['name'] }}</strong>
+              {% if user['id'] == g.user['id'] %}<span class="tiny-label">(you)</span>{% endif %}
+            </td>
+            <td>{{ user['email'] }}</td>
+            <td><span class="role-chip role-{{ user['role'] }}">{{ user['role'] }}</span></td>
+            <td>
+              {% if user['role'] == 'vendor' %}
+                <span class="badge {{ 'badge-ready' if user['approval_status'] == 'approved' else ('badge-pending' if user['approval_status'] == 'pending' else 'badge-cancelled') }}">{{ user['approval_status'] }}</span>
+              {% else %}
+                <span class="muted">—</span>
+              {% endif %}
+            </td>
+            <td>{{ user['stall_name'] or '—' }}</td>
+            <td>{{ user['order_count'] }}</td>
+            <td class="muted">{{ user['created_at']|pretty_datetime }}</td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-tiny" href="{{ url_for('admin.user_edit', user_id=user['id']) }}">Edit</a>
+                {% if user['id'] != g.user['id'] %}
+                  <form method="post" action="{{ url_for('admin.user_delete', user_id=user['id']) }}" onsubmit="return confirm('Delete this account?');">
+                    <button class="link-button link-danger" type="submit">Delete</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8"><div class="empty-state compact-empty"><p>No users match this filter.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

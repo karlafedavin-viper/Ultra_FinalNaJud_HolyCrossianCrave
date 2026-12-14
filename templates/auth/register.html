@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Create account · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<section class="auth-shell auth-shell-register">
+  <div class="auth-visual">
+    <div class="auth-visual-copy">
+      <div class="auth-brand">
+        <img class="auth-brand-logo" src="{{ url_for('static', filename='img/holycrossianscrave-logo-light.png') }}" alt="HolyCrossiansCrave">
+        <span class="auth-brand-school">Holy Cross of Davao College, Inc. · Davao City</span>
+      </div>
+      <span class="eyebrow eyebrow-light">Join the campus table</span>
+      <h1>Good food,<br><em>right on time.</em></h1>
+      <p>Create a student account to order ahead, or apply as a vendor. An admin reviews every stall application before it goes live.</p>
+      <div class="auth-points">
+        <span>🥗 Student ordering</span>
+        <span>🧾 Digital receipts</span>
+        <span>🔔 In-app updates</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-card-wrap">
+    <div class="auth-card auth-card-wide">
+      <span class="eyebrow">Create an account</span>
+      <h2>Start using HolyCrossiansCrave</h2>
+      <p class="muted">Students order. Vendors manage. Admins keep everything running.</p>
+
+      <form method="post" action="{{ url_for('auth.register') }}" class="stack-form" id="register-form">
+        <fieldset class="role-picker">
+          <legend>I am a</legend>
+          <label class="role-option">
+            <input type="radio" name="role" value="student" {{ 'checked' if form.get('role', 'student') == 'student' }}>
+            <span><strong>Student</strong><small>Browse and order food</small></span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="vendor" {{ 'checked' if form.get('role') == 'vendor' }}>
+            <span><strong>Vendor</strong><small>Manage a food stall</small></span>
+          </label>
+        </fieldset>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Full name</span>
+            <input type="text" name="name" value="{{ form.get('name', '') }}" required autocomplete="name" placeholder="Juan Dela Cruz">
+          </label>
+          <label class="field">
+            <span>Email address</span>
+            <input type="email" name="email" value="{{ form.get('email', '') }}" required autocomplete="email" placeholder="you@school.edu">
+          </label>
+        </div>
+
+        <div class="field vendor-fields" id="vendor-stall-group" {{ 'hidden' if form.get('role', 'student') != 'vendor' }}>
+          <label class="field">
+            <span>Food stall name</span>
+            <input type="text" name="stall_name" value="{{ form.get('stall_name', '') }}" placeholder="e.g. Siomai Stall">
+            <small class="field-hint">Use the name students will see. An admin reviews every vendor application before the stall goes live.</small>
+          </label>
+          <label class="field">
+            <span>Stall description</span>
+            <textarea name="stall_description" rows="3" maxlength="200" placeholder="Describe your food stall or business in a few words">{{ form.get('stall_description', '') }}</textarea>
+            <small class="field-hint">Required. Maximum 200 characters. This appears on your stall page.</small>
+          </label>
+        </div>
+
+        <div class="form-grid">
+          <label class="field">
+            <span>Password</span>
+            <input type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+          </label>
+          <label class="field">
+            <span>Confirm password</span>
+            <input type="password" name="confirm_password" required minlength="8" autocomplete="new-password" placeholder="Repeat your password">
+          </label>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      </form>
+
+      <p class="auth-switch">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const form = document.getElementById('register-form');
+    const group = document.getElementById('vendor-stall-group');
+    const stallName = group ? group.querySelector('input[name="stall_name"]') : null;
+    const stallDescription = group ? group.querySelector('textarea[name="stall_description"]') : null;
+    const roles = form ? form.querySelectorAll('input[name="role"]') : [];
+
+    function syncVendorField() {
+      const selected = form.querySelector('input[name="role"]:checked');
+      const isVendor = selected && selected.value === 'vendor';
+      if (group) group.hidden = !isVendor;
+      if (stallName) stallName.required = isVendor;
+      if (stallDescription) stallDescription.required = isVendor;
+    }
+
+    roles.forEach(function (radio) { radio.addEventListener('change', syncVendorField); });
+    syncVendorField();
+  })();
+</script>
+{% endblock %}

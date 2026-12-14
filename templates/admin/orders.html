@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}All orders · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Administration</span>
+    <h1>All orders</h1>
+    <p class="muted">Monitor every stall’s order flow and payment status.</p>
+  </div>
+</div>
+
+<form class="filter-bar" method="get" action="{{ url_for('admin.orders') }}">
+  <select name="status" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    {% for item in order_statuses %}
+      <option value="{{ item }}" {{ 'selected' if status == item }}>{{ item|status_label }}</option>
+    {% endfor %}
+  </select>
+  <select name="stall" aria-label="Filter by stall">
+    <option value="">All stalls</option>
+    {% for stall in stalls %}
+      <option value="{{ stall['id'] }}" {{ 'selected' if stall_filter == stall['id'] }}>{{ stall['name'] }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-dark btn-small" type="submit">Filter</button>
+  {% if status or stall_filter %}<a class="btn btn-ghost btn-small" href="{{ url_for('admin.orders') }}">Reset</a>{% endif %}
+</form>
+
+{% if orders %}
+  <section class="table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Order</th><th>Student</th><th>Stall</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th><th></th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a class="order-number-link" href="{{ url_for('admin.order_detail', order_id=order['id']) }}">{{ order['order_number'] }}</a></td>
+              <td>{{ order['student_name'] }}</td>
+              <td>{{ order['stall_name'] }}</td>
+              <td>{{ order['item_count'] }}</td>
+              <td><strong>{{ order['total']|peso }}</strong></td>
+              <td><span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span></td>
+              <td><span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span></td>
+              <td class="muted">{{ order['created_at']|pretty_datetime }}</td>
+              <td><a class="btn btn-ghost btn-tiny" href="{{ url_for('admin.order_detail', order_id=order['id']) }}">Open</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="empty-state empty-state-large">
+    <span class="empty-icon">📭</span>
+    <h2>No orders found</h2>
+    <p>Try clearing the filters.</p>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Vendor dashboard · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Vendor workspace</span>
+    <h1>{{ g.user['stall_name'] }}</h1>
+    <p class="muted">Manage your own stall, menu, stock, and pickup orders.</p>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.stall_edit') }}">My stall</a>
+    <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.products') }}">Manage products</a>
+    <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.sales') }}">Sales tracking</a>
+    <a class="btn btn-primary" href="{{ url_for('vendor.orders') }}">All orders</a>
+  </div>
+</div>
+
+<section class="stat-grid stat-grid-four">
+  <article class="stat-card stat-pending">
+    <span class="stat-icon">⏳</span>
+    <div><strong>{{ counts.get('PENDING', 0) }}</strong><span>Pending</span></div>
+    <small>Waiting for acceptance</small>
+  </article>
+  <article class="stat-card stat-preparing">
+    <span class="stat-icon">🍳</span>
+    <div><strong>{{ counts.get('PREPARING', 0) }}</strong><span>Preparing</span></div>
+    <small>Currently in the kitchen</small>
+  </article>
+  <article class="stat-card stat-ready">
+    <span class="stat-icon">🛎️</span>
+    <div><strong>{{ counts.get('READY', 0) }}</strong><span>Ready</span></div>
+    <small>Waiting for pickup</small>
+  </article>
+  <article class="stat-card stat-revenue">
+    <span class="stat-icon">💵</span>
+    <div><strong>{{ collected['total_collected']|peso }}</strong><span>Money collected</span></div>
+    <small>Current period · {{ collected['total_items'] }} item{{ '' if collected['total_items'] == 1 else 's' }} sold</small>
+  </article>
+</section>
+
+<div class="vendor-layout">
+  <section class="queue-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="tiny-label">Order queue</span>
+        <h2>Next orders to prepare</h2>
+      </div>
+      <span class="meta-chip">{{ pending_orders|length }} pending</span>
+    </div>
+
+    {% if pending_orders %}
+      <div class="queue-list">
+        {% for order in pending_orders %}
+          <article class="queue-item {{ 'queue-item-first' if loop.first }}">
+            <div class="queue-position">{{ loop.index }}</div>
+            <div class="queue-copy">
+              <div class="queue-topline">
+                <strong>{{ order['order_number'] }}</strong>
+                <span class="badge badge-pending">Pending</span>
+              </div>
+              <p>{{ order['student_name'] }} · {{ order['item_count'] }} item{{ '' if order['item_count'] == 1 else 's' }} · <strong>{{ order['total']|peso }}</strong></p>
+              <small>{{ order['created_at']|pretty_datetime }}</small>
+            </div>
+            <div class="queue-actions">
+              <a class="btn btn-ghost btn-tiny" href="{{ url_for('vendor.order_detail', order_id=order['id']) }}">View</a>
+              <form method="post" action="{{ url_for('vendor.update_status', order_id=order['id']) }}">
+                <input type="hidden" name="status" value="PREPARING">
+                <button class="btn btn-primary btn-tiny" type="submit">Start preparing</button>
+              </form>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state compact-empty">
+        <span class="empty-icon">🎉</span>
+        <h3>The queue is clear</h3>
+        <p>New pending orders will appear here.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <aside class="low-stock-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="tiny-label">Stock watch</span>
+        <h2>Low stock</h2>
+      </div>
+      <span class="meta-chip">Needs restocking</span>
+    </div>
+    {% if low_stock %}
+      <div class="low-stock-list">
+        {% for product in low_stock %}
+          <div class="low-stock-item">
+            <div>
+              <strong>{{ product['name'] }}</strong>
+              <small>{{ product['stall_name'] }}</small>
+            </div>
+            <span class="stock-count {{ 'stock-critical' if product['stock'] == 0 else '' }}">{{ product['stock'] }}</span>
+          </div>
+        {% endfor %}
+      </div>
+      <a class="btn btn-ghost btn-block btn-small" href="{{ url_for('vendor.products') }}">Update stock</a>
+    {% else %}
+      <div class="empty-state compact-empty">
+        <span class="empty-icon">🌿</span>
+        <p>All active products are above the low-stock threshold (5).</p>
+      </div>
+    {% endif %}
+  </aside>
+</div>
+
+{% if messages %}
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <span class="tiny-label">Admin messages</span>
+        <h2>Latest messages</h2>
+      </div>
+      <a class="text-link" href="{{ url_for('vendor.messages') }}">View all{% if unread_messages %} · {{ unread_messages }} new{% endif %} →</a>
+    </div>
+    <div class="message-list">
+      {% for message in messages %}
+        <article class="message-item {{ 'message-unread' if not message['is_read'] }}">
+          <div class="message-body">{{ message['body'] }}</div>
+          <small class="muted">{{ message['created_at']|pretty_datetime }}{% if message['admin_name'] %} · {{ message['admin_name'] }}{% endif %}</small>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Recent activity</span>
+      <h2>Latest orders</h2>
+    </div>
+    <a class="text-link" href="{{ url_for('vendor.orders') }}">View all →</a>
+  </div>
+
+  {% if recent_orders %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Order</th><th>Student</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th><th></th></tr></thead>
+          <tbody>
+            {% for order in recent_orders %}
+              <tr>
+                <td><a class="order-number-link" href="{{ url_for('vendor.order_detail', order_id=order['id']) }}">{{ order['order_number'] }}</a></td>
+                <td>{{ order['student_name'] }}</td>
+                <td>{{ order['item_count'] }}</td>
+                <td><strong>{{ order['total']|peso }}</strong></td>
+                <td><span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span></td>
+                <td><span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span></td>
+                <td class="muted">{{ order['created_at']|pretty_datetime }}</td>
+                <td><a class="btn btn-ghost btn-tiny" href="{{ url_for('vendor.order_detail', order_id=order['id']) }}">Open</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <span class="empty-icon">🧾</span>
+      <h3>No orders yet</h3>
+      <p>Orders from students will show up here.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Edit user · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+{% set selected_role = form.get('role', user['role']) %}
+{% set selected_stall = form.get('stall_id', user['stall_id'] if user['stall_id'] else '')|string %}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('admin.users') }}">Users</a><span aria-hidden="true">/</span><span>Edit</span>
+</nav>
+
+<div class="form-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">Account management</span>
+      <h1>Edit user</h1>
+      <p class="muted">Update details, role, stall assignment, or reset the password.</p>
+    </div>
+  </div>
+
+  <form method="post" class="panel form-panel" id="user-form">
+    <div class="form-grid">
+      <label class="field">
+        <span>Full name</span>
+        <input type="text" name="name" value="{{ form.get('name', user['name']) }}" required placeholder="Full name">
+      </label>
+      <label class="field">
+        <span>Email address</span>
+        <input type="email" name="email" value="{{ form.get('email', user['email']) }}" required placeholder="name@school.edu">
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Role</span>
+        <select name="role" id="user-role">
+          {% for role in ['student', 'vendor', 'admin'] %}
+            <option value="{{ role }}" {{ 'selected' if selected_role == role }}>{{ role|title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="field" id="user-stall-group">
+        <span>Assigned stall</span>
+        <select name="stall_id" id="user-stall">
+          <option value="">Not assigned</option>
+          {% for stall in stalls %}
+            <option value="{{ stall['id'] }}" {{ 'selected' if selected_stall == stall['id']|string }}>{{ stall['name'] }}{{ '' if stall['is_available'] else ' (unavailable)' }}</option>
+          {% endfor %}
+        </select>
+        <small class="field-hint">Required for vendor accounts.</small>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>New password (optional)</span>
+      <input type="password" name="password" minlength="8" autocomplete="new-password" placeholder="Leave blank to keep the current password">
+      <small class="field-hint">Only fill this in to reset the user’s password.</small>
+    </label>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('admin.users') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const role = document.getElementById('user-role');
+    const group = document.getElementById('user-stall-group');
+    const stall = document.getElementById('user-stall');
+    function sync() {
+      if (!role || !group) return;
+      const isVendor = role.value === 'vendor';
+      group.hidden = !isVendor;
+      if (stall) stall.required = isVendor;
+    }
+    if (role) role.addEventListener('change', sync);
+    sync();
+  })();
+</script>
+{% endblock %}

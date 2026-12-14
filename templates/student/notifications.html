@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Notifications · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Updates</span>
+    <h1>Notifications</h1>
+    <p class="muted">Order and payment updates are saved here inside HolyCrossiansCrave.</p>
+  </div>
+  {% if notifications %}
+    <form method="post" action="{{ url_for('student.mark_all_notifications_read') }}">
+      <button class="btn btn-ghost btn-small" type="submit">Mark all as read</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if notifications %}
+  <section class="notification-list">
+    {% for notification in notifications %}
+      <article class="notification-item {{ 'notification-unread' if not notification['is_read'] }}">
+        <span class="notification-icon" aria-hidden="true">{{ '🔔' if not notification['is_read'] else '✓' }}</span>
+        <div class="notification-copy">
+          <div class="notification-topline">
+            <span>{{ 'New update' if not notification['is_read'] else 'Update' }}</span>
+            <time>{{ notification['created_at']|pretty_datetime }}</time>
+          </div>
+          <p>{{ notification['message'] }}</p>
+          <div class="notification-actions">
+            {% if notification['order_id'] %}
+              {% if g.user['role'] == 'vendor' %}
+                <a href="{{ url_for('vendor.order_detail', order_id=notification['order_id']) }}">View order {{ notification['order_number'] }}</a>
+              {% elif g.user['role'] == 'admin' %}
+                <a href="{{ url_for('admin.order_detail', order_id=notification['order_id']) }}">View order {{ notification['order_number'] }}</a>
+              {% else %}
+                <a href="{{ url_for('student.order_detail', order_id=notification['order_id']) }}">View order {{ notification['order_number'] }}</a>
+              {% endif %}
+            {% endif %}
+            {% if not notification['is_read'] %}
+              <form method="post" action="{{ url_for('student.mark_notification_read', notification_id=notification['id']) }}">
+                <button class="link-button" type="submit">Mark read</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <section class="empty-state empty-state-large">
+    <span class="empty-icon">🔔</span>
+    <h2>You're all caught up</h2>
+    <p>Order updates and pickup reminders will show up here.</p>
+  </section>
+{% endif %}
+{% endblock %}

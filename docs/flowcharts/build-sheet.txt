@@ -1,0 +1,93 @@
+HOLYCROSSIANSCRAVE — FLOWOGRAM BUILD SHEET
+One row = one shape. Build top to bottom; indented rows go inside the row above.
+
+FIRST ADD THESE DECLARE SHAPES:
+  Declare email      As String
+  Declare password   As String
+  Declare role       As String
+  Declare approved   As Boolean
+  Declare cartOK     As Boolean
+  Declare approve    As Boolean
+  Declare qty        As Integer
+  Declare stock      As Integer
+  Declare tries      As Integer
+  Declare cash       As Integer
+  Declare paid       As Integer
+  Declare total      As Integer
+
+
+=== PART 1 — LOGIN ===
+  1. Output "Login page"
+  2. Assign tries = 0
+  3. Assign role = "guest"
+  4. Assign approved = False
+  5. Assign stock = 10
+  6. Do     role = "guest" and tries < 3
+  7. Assign   tries = tries + 1   [Do #6]
+  8. Output   "Email:"   [Do #6]
+  9. Input    email   [Do #6]
+ 10. Output   "Password:"   [Do #6]
+ 11. Input    password   [Do #6]
+ 12. Output   "Checking login"   [Do #6]
+ 13. If       email = "student@holycrossianscrave.test" and password = "Student123!"   [Do #6]
+ 14. Assign     role = "student"   [If #13 true]
+ 15. If       email = "siomai@holycrossianscrave.test" and password = "Siomai123!"   [Do #6]
+ 16. Assign     role = "vendor"   [If #15 true]
+ 17. Assign     approved = True   [If #15 true]
+ 18. If       email = "newvendor@holycrossianscrave.test" and password = "New123!"   [Do #6]
+ 19. Assign     role = "vendor"   [If #18 true]
+ 20. Assign     approved = False   [If #18 true]
+ 21. If       email = "admin@holycrossianscrave.test" and password = "Admin123!"   [Do #6]
+ 22. Assign     role = "admin"   [If #21 true]
+ 23. If       role = "guest"   [Do #6]
+ 24. Output     "Wrong email or password"   [If #23 true]
+ 25. If     role = "guest"
+ 26. Output   "Too many attempts"   [If #25 true]
+      ELSE -> false (right) branch
+ 27. Output   "Load role"   [If #25 false]
+
+=== PART 2 — STUDENT ===
+ 28. If       role = "student"   [If #25 false]
+ 29. Output     "Browse stalls"   [If #28 true]
+ 30. Output     "Search / sort"   [If #28 true]
+ 31. Assign     cartOK = False   [If #28 true]
+ 32. Do         cartOK = False   [If #28 true]
+ 33. Output       "Qty:"   [Do #32]
+ 34. Input        qty   [Do #32]
+ 35. If           qty >= 1 and qty <= stock   [Do #32]
+ 36. Assign         cartOK = True   [If #35 true]
+            ELSE -> false (right) branch
+ 37. Output         "Stock: " & stock & " item(s)"   [If #35 false]
+ 38. Output     "Create order"   [If #28 true]
+ 39. Assign     stock = stock - qty   [If #28 true]
+ 40. Assign     total = qty * 25   [If #28 true]
+ 41. Output     "Receipt: " & qty & " x Siomai = P" & total   [If #28 true]
+
+=== PART 3 — VENDOR ===
+ 42. If       role = "vendor"   [If #25 false]
+ 43. If         approved = True   [If #42 true]
+ 44. Output       "Vendor home"   [If #43 true]
+ 45. Output       "Manage stall"   [If #43 true]
+ 46. Output       "Orders / cash"   [If #43 true]
+ 47. Output       "Cash:"   [If #43 true]
+ 48. Input        cash   [If #43 true]
+ 49. Output       "Paid:"   [If #43 true]
+ 50. Input        paid   [If #43 true]
+ 51. Output       "Sales: P" & cash & " from " & paid & " order(s)"   [If #43 true]
+          ELSE -> false (right) branch
+ 52. Output       "Wait approval"   [If #43 false]
+
+=== PART 4 — ADMINISTRATOR ===
+ 53. If       role = "admin"   [If #25 false]
+ 54. Output     "Admin home"   [If #53 true]
+ 55. Output     "Applications"   [If #53 true]
+ 56. Output     "Approve? True/False:"   [If #53 true]
+ 57. Input      approve   [If #53 true]
+ 58. If         approve = True   [If #53 true]
+ 59. Output       "Create stall"   [If #58 true]
+          ELSE -> false (right) branch
+ 60. Output       "Reject"   [If #58 false]
+ 61. Output     "Users / stalls"   [If #53 true]
+
+=== PART 5 — FINISH ===
+ 62. Output   "Log out"   [If #25 false]

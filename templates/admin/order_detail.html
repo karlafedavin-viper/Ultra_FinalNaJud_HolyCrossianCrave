@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Order {{ order['order_number'] }} · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+{% set step_map = {'PENDING': 0, 'PREPARING': 1, 'READY': 2, 'COMPLETED': 3} %}
+{% set current_step = step_map.get(order['status'], -1) %}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('admin.orders') }}">All orders</a><span aria-hidden="true">/</span><span>{{ order['order_number'] }}</span>
+</nav>
+
+<div class="order-heading">
+  <div>
+    <span class="eyebrow">Order monitoring</span>
+    <h1>{{ order['order_number'] }}</h1>
+    <p class="muted">{{ order['stall_name'] }} · {{ order['student_name'] }} · {{ order['created_at']|pretty_datetime }}</p>
+  </div>
+  <div class="order-heading-actions">
+    <span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span>
+    <span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span>
+  </div>
+</div>
+
+{% if order['status'] not in ['CANCELLED', 'COMPLETED'] %}
+  <section class="status-panel">
+    <div class="status-panel-heading"><div><span class="tiny-label">Workflow</span><h2>Current progress</h2></div></div>
+    <div class="status-stepper">
+      {% set steps = [('PENDING', 'Pending', 'Received'), ('PREPARING', 'Preparing', 'In kitchen'), ('READY', 'Ready', 'For pickup'), ('COMPLETED', 'Completed', 'Done')] %}
+      {% for key, label, caption in steps %}
+        <div class="status-step {{ 'step-done' if loop.index0 < current_step else ('step-current' if loop.index0 == current_step else '') }}">
+          <span class="step-circle">{% if loop.index0 < current_step %}✓{% elif loop.index0 == current_step %}●{% else %}{{ loop.index }}{% endif %}</span>
+          <div><strong>{{ label }}</strong><small>{{ caption }}</small></div>
+        </div>
+        {% if not loop.last %}<span class="step-connector {{ 'connector-done' if loop.index0 < current_step }}"></span>{% endif %}
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<div class="order-detail-layout">
+  <section class="order-main">
+    <div class="panel">
+      <div class="panel-heading"><h2>Order items</h2><span class="muted">{{ items|sum(attribute='quantity') }} items</span></div>
+      <div class="review-lines">
+        {% for item in items %}
+          <div class="review-line">
+            <span class="review-qty">{{ item['quantity'] }}×</span>
+            <div><strong>{{ item['product_name'] }}</strong><small>{{ item['unit_price']|peso }} each</small></div>
+            <strong>{{ item['subtotal']|peso }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="review-total"><span>Total</span><strong>{{ order['total']|peso }}</strong></div>
+    </div>
+
+    <div class="panel">
+      <h2>Account details</h2>
+      <dl class="detail-list">
+        <div><dt>Student</dt><dd>{{ order['student_name'] }}</dd></div>
+        <div><dt>Email</dt><dd>{{ order['student_email'] }}</dd></div>
+        <div><dt>Stall</dt><dd>{{ order['stall_name'] }}</dd></div>
+        <div><dt>Payment</dt><dd>{{ order['payment_method'] }} · {{ order['payment_status']|status_label }}</dd></div>
+        <div><dt>Last update</dt><dd>{{ order['updated_at']|pretty_datetime }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <aside class="order-aside">
+    <div class="summary-card">
+      <span class="eyebrow">Administrator actions</span>
+      <h2>Override workflow</h2>
+      {% if order['status'] not in ['COMPLETED', 'CANCELLED'] %}
+        <div class="action-stack">
+          {% for next_status in valid_transitions.get(order['status'], ()) %}
+            {% if next_status == 'CANCELLED' %}
+              <form method="post" action="{{ url_for('admin.order_status', order_id=order['id']) }}" onsubmit="return confirm('Cancel this order and restore stock?');">
+                <input type="hidden" name="status" value="CANCELLED">
+                <button class="btn btn-ghost btn-block btn-danger-text" type="submit">Cancel order</button>
+              </form>
+            {% elif next_status == 'COMPLETED' and order['payment_status'] != 'PAID' %}
+              <button class="btn btn-disabled btn-block" type="button" disabled>Mark paid before completing</button>
+            {% else %}
+              <form method="post" action="{{ url_for('admin.order_status', order_id=order['id']) }}">
+                <input type="hidden" name="status" value="{{ next_status }}">
+                <button class="btn btn-primary btn-block" type="submit">Mark {{ next_status|status_label }}</button>
+              </form>
+            {% endif %}
+          {% endfor %}
+          {% if order['payment_status'] == 'UNPAID' and order['status'] == 'READY' %}
+            <form method="post" action="{{ url_for('admin.order_payment', order_id=order['id']) }}" onsubmit="return confirm('Confirm cash payment for this order?');">
+              <button class="btn btn-dark btn-block" type="submit">Confirm cash payment</button>
+            </form>
+          {% endif %}
+        </div>
+      {% else %}
+        <p class="muted">No workflow actions are available for this order.</p>
+      {% endif %}
+      <div class="summary-divider"></div>
+      <div class="summary-total"><span>Total</span><strong>{{ order['total']|peso }}</strong></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

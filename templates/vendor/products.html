@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Products & stock · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">{{ g.user['stall_name'] }}</span>
+    <h1>Products & stock</h1>
+    <p class="muted">Add menu items, update quantities, and change the photos students see.</p>
+  </div>
+  <div class="heading-actions">
+    <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.stall_edit') }}">Stall logo & details</a>
+    <a class="btn btn-primary btn-small" href="{{ url_for('vendor.product_new') }}">Add product</a>
+  </div>
+</div>
+
+{% if low_stock %}
+  <div class="stock-alert-strip">
+    <span aria-hidden="true">⚠️</span>
+    <p><strong>Low-stock alert:</strong> {{ low_stock|length }} active product{{ '' if low_stock|length == 1 else 's' }} at or below 5 units. Lowest: {{ low_stock[0]['name'] }} ({{ low_stock[0]['stock'] }} left).</p>
+  </div>
+{% endif %}
+
+<section class="table-card">
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Update stock</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for product in products %}
+          <tr class="{{ 'row-muted' if not product['is_active'] }}">
+            <td>
+              <div class="product-cell">
+                {% if product['image'] %}
+                  <img class="product-thumb" src="{{ url_for('static', filename=product['image']) }}" alt="{{ product['name'] }}">
+                {% endif %}
+                <div>
+                  <strong>{{ product['name'] }}</strong>
+                  <small class="table-subtext">{{ product['description'] }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ product['price']|peso }}</td>
+            <td>
+              <span class="stock-count {{ 'stock-critical' if product['stock'] <= 5 else '' }}">{{ product['stock'] }}</span>
+            </td>
+            <td>
+              <form class="inline-stock-form" method="post" action="{{ url_for('vendor.update_stock', product_id=product['id']) }}">
+                <input type="number" name="stock" value="{{ product['stock'] }}" min="0" inputmode="numeric" aria-label="Stock for {{ product['name'] }}">
+                <button class="btn btn-ghost btn-tiny" type="submit">Save</button>
+              </form>
+            </td>
+            <td><span class="badge {{ 'badge-ready' if product['is_active'] else 'badge-cancelled' }}">{{ 'Active' if product['is_active'] else 'Inactive' }}</span></td>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-ghost btn-tiny" href="{{ url_for('vendor.product_edit', product_id=product['id']) }}">Edit</a>
+                <form method="post" action="{{ url_for('vendor.toggle_product', product_id=product['id']) }}">
+                  <button class="link-button" type="submit">{{ 'Deactivate' if product['is_active'] else 'Activate' }}</button>
+                </form>
+                <form method="post" action="{{ url_for('vendor.delete_product', product_id=product['id']) }}" onsubmit="return confirm('Delete this product? Products in past orders can only be deactivated.');">
+                  <button class="link-button link-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6"><div class="empty-state compact-empty"><p>No products yet. Use “Add product” to build your menu.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<details class="panel photo-gallery">
+  <summary>Manage food photos ({{ products|length }})</summary>
+  <div class="photo-gallery-grid">
+    {% for product in products %}
+      <article class="photo-gallery-item">
+        {% if product['image'] %}
+          <img class="photo-preview photo-preview-small" src="{{ url_for('static', filename=product['image']) }}" alt="{{ product['name'] }}">
+        {% else %}
+          <span class="photo-placeholder photo-placeholder-small">{{ product['name'][0] }}</span>
+        {% endif %}
+        <strong>{{ product['name'] }}</strong>
+        <form class="photo-form" method="post" action="{{ url_for('vendor.update_product_photo', product_id=product['id']) }}" enctype="multipart/form-data">
+          <input type="file" name="photo" accept="image/png,image/jpeg,image/webp,image/gif">
+          <button class="btn btn-ghost btn-tiny" type="submit">Save photo</button>
+          {% if product['image'] %}
+            <label class="check-inline"><input type="checkbox" name="remove_photo" value="1"> Remove</label>
+          {% endif %}
+        </form>
+      </article>
+    {% endfor %}
+  </div>
+</details>
+{% endblock %}

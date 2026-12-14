@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Vendor orders · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">{{ g.user['stall_name'] }}</span>
+    <h1>Orders</h1>
+    <p class="muted">Only orders for your own stall are visible here. Pending orders appear first.</p>
+  </div>
+  <a class="btn btn-ghost btn-small" href="{{ url_for('vendor.dashboard') }}">Back to dashboard</a>
+</div>
+
+<nav class="filter-tabs" aria-label="Filter orders by status">
+  <a class="filter-tab {{ 'active' if not status }}" href="{{ url_for('vendor.orders') }}">All</a>
+  {% for item in valid_statuses %}
+    <a class="filter-tab {{ 'active' if status == item }}" href="{{ url_for('vendor.orders', status=item) }}">{{ item|status_label }}</a>
+  {% endfor %}
+</nav>
+
+{% if orders %}
+  <section class="table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead><tr><th>Order</th><th>Student</th><th>Items</th><th>Total</th><th>Status</th><th>Payment</th><th>Placed</th><th></th></tr></thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a class="order-number-link" href="{{ url_for('vendor.order_detail', order_id=order['id']) }}">{{ order['order_number'] }}</a></td>
+              <td>{{ order['student_name'] }}</td>
+              <td>{{ order['item_count'] }}</td>
+              <td><strong>{{ order['total']|peso }}</strong></td>
+              <td><span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span></td>
+              <td><span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span></td>
+              <td class="muted">{{ order['created_at']|pretty_datetime }}</td>
+              <td><a class="btn btn-ghost btn-tiny" href="{{ url_for('vendor.order_detail', order_id=order['id']) }}">Manage</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="empty-state empty-state-large">
+    <span class="empty-icon">📭</span>
+    <h2>No {{ status|lower if status else '' }} orders</h2>
+    <p>There are no orders in this view right now.</p>
+  </section>
+{% endif %}
+{% endblock %}

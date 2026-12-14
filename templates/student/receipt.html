@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Receipt {{ order['order_number'] }} · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="receipt-actions no-print">
+  <a class="btn btn-ghost btn-small" href="{{ url_for('student.order_detail', order_id=order['id']) }}">← Back to order</a>
+  <button class="btn btn-primary btn-small" type="button" onclick="window.print()">Print receipt</button>
+</div>
+
+<section class="receipt-page">
+  <div class="receipt-card">
+    <div class="receipt-brand">
+      <span class="brand-mark">🍱</span>
+      <div>
+        <strong>HolyCrossiansCrave</strong>
+        <small>Pre-order · Pickup · Pay cash</small>
+      </div>
+    </div>
+
+    <div class="receipt-divider"></div>
+
+    <div class="receipt-heading">
+      <span class="eyebrow">Official receipt</span>
+      <h1>{{ order['order_number'] }}</h1>
+      <p>{{ order['created_at']|pretty_datetime }}</p>
+    </div>
+
+    <div class="receipt-meta">
+      <div><span>Student</span><strong>{{ order['student_name'] }}</strong></div>
+      <div><span>Stall</span><strong>{{ order['stall_name'] }}</strong></div>
+      <div><span>Status</span><strong>{{ order['status']|status_label }}</strong></div>
+      <div><span>Payment</span><strong>{{ order['payment_status']|status_label }} · Cash on pickup</strong></div>
+    </div>
+
+    <table class="receipt-table">
+      <thead>
+        <tr><th>Item</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td>{{ item['product_name'] }}</td>
+            <td>{{ item['quantity'] }}</td>
+            <td>{{ item['unit_price']|peso }}</td>
+            <td>{{ item['subtotal']|peso }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="receipt-totals">
+      <div><span>Subtotal</span><span>{{ order['total']|peso }}</span></div>
+      <div><span>Payment method</span><span>Cash on pickup</span></div>
+      <div class="receipt-grand-total"><span>Total</span><strong>{{ order['total']|peso }}</strong></div>
+    </div>
+
+    <div class="receipt-divider receipt-divider-dashed"></div>
+    <p class="receipt-thanks">Thank you for ordering with HolyCrossiansCrave.<br>Please present this receipt or your order number at the stall.</p>
+    <p class="receipt-fineprint">This is an in-app receipt generated for the HolyCrossiansCrave project demonstration.</p>
+  </div>
+</section>
+{% endblock %}

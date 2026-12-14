@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ stall['name'] }} · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('admin.stalls') }}">Stalls</a><span aria-hidden="true">/</span><span>{{ stall['name'] }}</span>
+</nav>
+
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Read-only stall overview</span>
+    <h1>{{ stall['name'] }}</h1>
+    <p class="muted">{{ stall['description'] or 'No description yet.' }}</p>
+  </div>
+  <div class="heading-actions">
+    <span class="badge {{ 'badge-ready' if stall['is_available'] else 'badge-cancelled' }}">{{ 'Open' if stall['is_available'] else 'Unavailable' }}</span>
+    <form method="post" action="{{ url_for('admin.stall_delete', stall_id=stall['id']) }}" onsubmit="return confirm('Delete this stall? This is blocked if the stall has order history.');">
+      <button class="btn btn-ghost btn-small btn-danger-text" type="submit">Delete stall</button>
+    </form>
+  </div>
+</div>
+
+<div class="admin-split">
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Stall details</h2>
+    </div>
+    <div class="stall-overview">
+      <span class="stall-emoji stall-emoji-large">
+        {% if stall['image'] %}
+          <img class="stall-logo-thumb" src="{{ url_for('static', filename=stall['image']) }}" alt="{{ stall['name'] }} logo">
+        {% else %}
+          {{ stall['name']|stall_icon }}
+        {% endif %}
+      </span>
+      <dl class="detail-list">
+        <div><dt>Stall name</dt><dd>{{ stall['name'] }}</dd></div>
+        <div><dt>Status</dt><dd>{{ 'Open for orders' if stall['is_available'] else 'Unavailable' }}</dd></div>
+        <div><dt>Created</dt><dd>{{ stall['created_at']|pretty_datetime }}</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <aside class="summary-card">
+    <span class="eyebrow">Vendor contact</span>
+    {% if vendor %}
+      <h2>{{ vendor['name'] }}</h2>
+      <p class="muted">{{ vendor['email'] }}</p>
+      <div class="summary-divider"></div>
+      <form method="post" action="{{ url_for('admin.message_vendor', stall_id=stall['id']) }}" class="stack-form">
+        <label class="field">
+          <span>Message this vendor</span>
+          <textarea name="message" rows="4" required placeholder="Write an update, reminder, or instruction…"></textarea>
+        </label>
+        <button class="btn btn-primary btn-block" type="submit">Send message</button>
+      </form>
+    {% else %}
+      <h2>No vendor assigned</h2>
+      <p class="muted">Approve a vendor application to assign someone to this stall.</p>
+    {% endif %}
+  </aside>
+</div>
+
+{% if messages %}
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>Recent messages to this vendor</h2>
+    </div>
+    <div class="message-list">
+      {% for message in messages %}
+        <article class="message-item">
+          <div class="message-body">{{ message['body'] }}</div>
+          <small class="muted">{{ message['created_at']|pretty_datetime }}{% if message['admin_name'] %} · {{ message['admin_name'] }}{% endif %}</small>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section class="section">
+  <div class="section-heading">
+    <div>
+      <span class="eyebrow">Menu</span>
+      <h2>Products (read-only)</h2>
+    </div>
+    <span class="meta-chip">{{ products|length }} item{{ '' if products|length == 1 else 's' }}</span>
+  </div>
+
+  {% if products %}
+    <div class="table-card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Product</th><th>Price</th><th>Stock</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for product in products %}
+              <tr class="{{ 'row-muted' if not product['is_active'] }}">
+                <td>
+                  <div class="product-cell">
+                    {% if product['image'] %}
+                      <img class="product-thumb" src="{{ url_for('static', filename=product['image']) }}" alt="{{ product['name'] }}">
+                    {% endif %}
+                    <div>
+                      <strong>{{ product['name'] }}</strong>
+                      <small class="table-subtext">{{ product['description'] }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ product['price']|peso }}</td>
+                <td>{{ product['stock'] }}</td>
+                <td><span class="badge {{ 'badge-ready' if product['is_active'] else 'badge-cancelled' }}">{{ 'Active' if product['is_active'] else 'Inactive' }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state compact-empty">
+      <span class="empty-icon">🍽️</span>
+      <p>This stall has not added any products yet.</p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

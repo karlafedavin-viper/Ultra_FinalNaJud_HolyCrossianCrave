@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit product' if product else 'Add product' }} · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+{% set active_checked = (form.get('is_active') if request.method == 'POST' else (product['is_active'] if product else 1)) %}
+
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('vendor.products') }}">Products</a><span aria-hidden="true">/</span><span>{{ 'Edit' if product else 'Add' }}</span>
+</nav>
+
+<div class="form-page">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">{{ g.user['stall_name'] }}</span>
+      <h1>{{ 'Edit product' if product else 'Add a product' }}</h1>
+      <p class="muted">Add a menu item with its price, stock, and optional photo.</p>
+    </div>
+  </div>
+
+  <form method="post" class="panel form-panel" enctype="multipart/form-data">
+    <label class="field">
+      <span>Product name</span>
+      <input type="text" name="name" value="{{ form.get('name', product['name'] if product else '') }}" required placeholder="e.g. Siomai Rice Bowl">
+    </label>
+
+    <label class="field">
+      <span>Description</span>
+      <textarea name="description" rows="3" placeholder="Short menu description">{{ form.get('description', product['description'] if product else '') }}</textarea>
+    </label>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Food photo</span>
+        <input type="file" name="photo" accept="image/png,image/jpeg,image/webp,image/gif">
+        <small class="field-hint">Optional. PNG, JPG, WEBP, or GIF, up to 5 MB.</small>
+      </label>
+      <div class="field">
+        <span>Current photo</span>
+        {% if product and product['image'] %}
+          <img class="photo-preview" src="{{ url_for('static', filename=product['image']) }}" alt="{{ product['name'] }}">
+          <label class="check-inline">
+            <input type="checkbox" name="remove_photo" value="1"> Remove current photo
+          </label>
+        {% else %}
+          <span class="photo-placeholder">{{ product['name'][0] if product else '🍽️' }}</span>
+          <small class="field-hint">No photo uploaded yet; the first letter is used as a fallback.</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Price (₱)</span>
+        <input type="number" name="price" value="{{ form.get('price', product['price'] if product else '') }}" min="0" step="0.01" required placeholder="0.00">
+      </label>
+      <label class="field">
+        <span>Stock quantity</span>
+        <input type="number" name="stock" value="{{ form.get('stock', product['stock'] if product else 0) }}" min="0" step="1" required placeholder="0">
+      </label>
+    </div>
+
+    <label class="check-card">
+      <input type="checkbox" name="is_active" value="1" {{ 'checked' if active_checked }}>
+      <span><strong>Product is active</strong><small>Inactive products are hidden from students and cannot be ordered.</small></span>
+    </label>
+
+    <div class="form-actions">
+      <a class="btn btn-ghost" href="{{ url_for('vendor.products') }}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{{ 'Save changes' if product else 'Create product' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

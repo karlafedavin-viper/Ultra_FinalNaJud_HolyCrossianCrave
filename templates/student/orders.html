@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}My orders · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Order history</span>
+    <h1>My orders</h1>
+    <p class="muted">Follow every order from the kitchen to pickup.</p>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('student.stalls') }}">New order</a>
+</div>
+
+{% if orders %}
+  <section class="table-card">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Stall</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Payment</th>
+            <th>Placed</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td><a class="order-number-link" href="{{ url_for('student.order_detail', order_id=order['id']) }}">{{ order['order_number'] }}</a></td>
+              <td>{{ order['stall_name'] }}</td>
+              <td>{{ order['item_count'] }}</td>
+              <td><strong>{{ order['total']|peso }}</strong></td>
+              <td><span class="badge {{ order['status']|status_badge_class }}">{{ order['status']|status_label }}</span></td>
+              <td><span class="badge {{ order['payment_status']|status_badge_class }}">{{ order['payment_status']|status_label }}</span></td>
+              <td class="muted">{{ order['created_at']|pretty_datetime }}</td>
+              <td><a class="btn btn-ghost btn-tiny" href="{{ url_for('student.order_detail', order_id=order['id']) }}">View</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="empty-state empty-state-large">
+    <span class="empty-icon">🧾</span>
+    <h2>No orders yet</h2>
+    <p>Your first HolyCrossiansCrave order is only a few taps away.</p>
+    <a class="btn btn-primary" href="{{ url_for('student.stalls') }}">Browse stalls</a>
+  </section>
+{% endif %}
+{% endblock %}

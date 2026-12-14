@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Checkout · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('student.cart') }}">Cart</a>
+  <span aria-hidden="true">/</span>
+  <span>Checkout</span>
+</nav>
+
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Final step</span>
+    <h1>Review and checkout</h1>
+    <p class="muted">Confirm your items from {{ stall['name'] }}. Payment is made in cash at pickup.</p>
+  </div>
+</div>
+
+<div class="checkout-layout">
+  <section class="checkout-main">
+    <div class="panel">
+      <div class="panel-heading">
+        <div>
+          <span class="tiny-label">Pickup from</span>
+          <h2>{{ stall['name'] }}</h2>
+        </div>
+        <span class="badge badge-ready">Open now</span>
+      </div>
+      <p class="muted">{{ stall['description'] }}</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel-heading">
+        <h2>Order items</h2>
+        <a href="{{ url_for('student.cart') }}">Edit cart</a>
+      </div>
+      <div class="review-lines">
+        {% for line in lines %}
+          <div class="review-line">
+            <span class="review-qty">{{ line['quantity'] }}×</span>
+            <div>
+              <strong>{{ line['product']['name'] if line['product'] else 'Unavailable product' }}</strong>
+              {% if line['product'] %}
+                <small>{{ line['product']['price']|peso }} each</small>
+              {% endif %}
+              {% if not line['available'] %}<small class="line-warning">{{ line['reason'] }}</small>{% endif %}
+            </div>
+            <strong>{{ line['subtotal']|peso }}</strong>
+          </div>
+        {% endfor %}
+      </div>
+      <div class="review-total">
+        <span>Total</span>
+        <strong>{{ subtotal|peso }}</strong>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Payment method</h2>
+      <label class="payment-option">
+        <input type="radio" checked disabled>
+        <span class="payment-icon">💵</span>
+        <span>
+          <strong>Cash on pickup</strong>
+          <small>Pay the exact amount to the vendor when you collect your order.</small>
+        </span>
+        <span class="badge badge-paid">Selected</span>
+      </label>
+    </div>
+  </section>
+
+  <aside class="summary-card checkout-summary">
+    <span class="eyebrow">Place order</span>
+    <h2>Ready to go?</h2>
+    <div class="summary-row"><span>Items</span><span>{{ lines|length }} line{{ '' if lines|length == 1 else 's' }}</span></div>
+    <div class="summary-row"><span>Payment</span><span>Cash on pickup</span></div>
+    <div class="summary-row"><span>Stock</span><span class="{{ 'text-success' if all_available else 'text-danger' }}">{{ 'Verified' if all_available else 'Needs attention' }}</span></div>
+    <div class="summary-divider"></div>
+    <div class="summary-total"><span>Amount due</span><strong>{{ subtotal|peso }}</strong></div>
+
+    <form method="post" action="{{ url_for('student.checkout') }}">
+      <button class="btn btn-primary btn-block" type="submit" {{ 'disabled' if not all_available }}>Place order · {{ subtotal|peso }}</button>
+    </form>
+    {% if not all_available %}
+      <p class="summary-note summary-warning">Some items changed availability. Return to your cart to fix them.</p>
+    {% endif %}
+    <p class="summary-note">Your order number and digital receipt will be generated immediately.</p>
+    <div class="checkout-steps">
+      <span class="done">1</span><span class="line"></span>
+      <span class="done">2</span><span class="line"></span>
+      <span class="current">3</span>
+    </div>
+    <p class="tiny-label center">Cart → Review → Confirm</p>
+  </aside>
+</div>
+{% endblock %}

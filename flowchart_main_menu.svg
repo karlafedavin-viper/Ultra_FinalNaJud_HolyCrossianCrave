@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1150" viewBox="0 0 1000 1150" font-family="Arial, sans-serif">
+  <rect width="1000" height="1150" fill="white"/>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="black"/></marker>
+  </defs>
+
+  <!-- Main -->
+  <rect x="400" y="25" width="200" height="55" rx="25" ry="25" fill="#e6c6f0" stroke="#8a6aa8"/>
+  <text x="500" y="60" text-anchor="middle" font-size="22">Main</text>
+  <line x1="500" y1="80" x2="500" y2="110" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Output menu -->
+  <polygon points="380,110 620,110 660,170 340,170" fill="#c8eac8" stroke="#6aa86a"/>
+  <text x="500" y="135" text-anchor="middle" font-size="16">Output "Enter 1 for Login,</text>
+  <text x="500" y="157" text-anchor="middle" font-size="16">2 for Register, 3 for Exit:"</text>
+  <line x1="500" y1="170" x2="500" y2="200" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Input -->
+  <polygon points="380,200 620,200 660,260 340,260" fill="#bcd6f5" stroke="#5a8ac2"/>
+  <text x="500" y="238" text-anchor="middle" font-size="20">Input userInput</text>
+  <line x1="500" y1="260" x2="500" y2="295" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- If 1 -->
+  <polygon points="500,295 650,360 500,425 350,360" fill="#f8c8c8" stroke="#b86a6a"/>
+  <text x="500" y="365" text-anchor="middle" font-size="19">userInput = 1</text>
+
+  <!-- True left -->
+  <path d="M350 360 H220 V420" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="285" y="350" text-anchor="middle" font-size="16" fill="#333">True / Yes</text>
+  <polygon points="110,420 330,420 360,475 80,475" fill="#c8eac8" stroke="#6aa86a"/>
+  <text x="220" y="455" text-anchor="middle" font-size="17">Output "Login"</text>
+  <text x="220" y="490" text-anchor="middle" font-size="13">(Enter 1 for Login)</text>
+  <path d="M220 475 V560 H420" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- False right -->
+  <path d="M650 360 H750 V510" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="700" y="350" text-anchor="middle" font-size="16" fill="#333">False / No</text>
+
+  <!-- If 2 -->
+  <polygon points="750,510 880,565 750,620 620,565" fill="#f8c8c8" stroke="#b86a6a"/>
+  <text x="750" y="572" text-anchor="middle" font-size="18">userInput = 2</text>
+
+  <path d="M620 565 H560 V665" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="590" y="555" text-anchor="middle" font-size="15">True</text>
+  <polygon points="450,665 670,665 700,720 420,720" fill="#c8eac8" stroke="#6aa86a"/>
+  <text x="560" y="700" text-anchor="middle" font-size="17">Output "Register"</text>
+  <text x="560" y="738" text-anchor="middle" font-size="13">(Enter 2 for Register)</text>
+  <path d="M560 720 V790 H500" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <path d="M880 565 H920 V720" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="900" y="555" text-anchor="middle" font-size="15">False</text>
+
+  <!-- If 3 / Exit -->
+  <polygon points="920,720 1000,765 920,810 840,765" fill="#f8c8c8" stroke="#b86a6a" transform="translate(-30,0)"/>
+  <text x="890" y="770" text-anchor="middle" font-size="16">userInput = 3</text>
+  <path d="M890 810 V850 H650" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="875" y="845" font-size="15">True</text>
+
+  <!-- Exit output on far right bottom -->
+  <path d="M890 810 V880" fill="none" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- End -->
+  <path d="M420 560 V830 H400" fill="none" stroke="black" stroke-width="2"/>
+  <rect x="400" y="830" width="200" height="55" rx="25" ry="25" fill="#e6c6f0" stroke="#8a6aa8"/>
+  <text x="500" y="865" text-anchor="middle" font-size="22">End</text>
+  <line x1="500" y1="790" x2="500" y2="830" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <text x="500" y="960" text-anchor="middle" font-size="20" font-weight="bold">CORRECT LAYOUT</text>
+  <text x="500" y="990" text-anchor="middle" font-size="16">Left of If 1 = Login &nbsp;|&nbsp; Left of If 2 = Register &nbsp;|&nbsp; If 3 = Exit</text>
+  <text x="500" y="1015" text-anchor="middle" font-size="16">Do NOT put the 3rd Output below the merge — it will always run.</text>
+</svg>

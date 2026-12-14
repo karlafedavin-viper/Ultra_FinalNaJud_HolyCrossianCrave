@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Page not found · HolyCrossiansCrave{% endblock %}
+{% block content %}
+<section class="error-page">
+  <span class="error-code">404</span>
+  <h1>This page is not on the menu</h1>
+  <p>The page you’re looking for may have moved, or the link might be incorrect.</p>
+  <a class="btn btn-primary" href="{{ url_for('student.index') }}">Back to HolyCrossiansCrave</a>
+</section>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Your cart · HolyCrossiansCrave{% endblock %}
+
+{% block content %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="{{ url_for('student.stalls') }}">Stalls</a>
+  <span aria-hidden="true">/</span>
+  <span>Cart</span>
+</nav>
+
+<div class="page-heading">
+  <div>
+    <span class="eyebrow">Your order</span>
+    <h1>Shopping cart</h1>
+    <p class="muted">{{ item_count }} item{{ '' if item_count == 1 else 's' }}{% if stall %} from {{ stall['name'] }}{% endif %}.</p>
+  </div>
+  <div class="heading-actions">
+    {% if cart['undo'] %}
+      <form method="post" action="{{ url_for('student.cart_undo') }}">
+        <button class="btn btn-ghost btn-small" type="submit">↶ Undo last action</button>
+      </form>
+    {% endif %}
+    {% if lines %}
+      <form method="post" action="{{ url_for('student.cart_clear') }}">
+        <button class="btn btn-ghost btn-small btn-danger-text" type="submit">Clear cart</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if not lines %}
+  <section class="empty-state empty-state-large">
+    <span class="empty-icon">🧺</span>
+    <h2>Your cart is empty</h2>
+    <p>Browse the campus stalls and add something delicious.</p>
+    <a class="btn btn-primary" href="{{ url_for('student.stalls') }}">Browse stalls</a>
+  </section>
+{% else %}
+  <div class="cart-layout">
+    <section class="cart-main">
+      <div class="cart-stall-banner">
+        <span class="stall-mini-icon">🍽️</span>
+        <div>
+          <span>Ordering from</span>
+          <strong>{{ stall['name'] if stall else 'Unknown stall' }}</strong>
+        </div>
+        {% if stall %}
+          <a href="{{ url_for('student.stall_detail', stall_id=stall['id']) }}">Add more items</a>
+        {% endif %}
+      </div>
+
+      <div class="cart-lines">
+        {% for line in lines %}
+          <article class="cart-line {{ 'cart-line-invalid' if not line['available'] }}">
+            <div class="cart-item-mark">
+              {{ line['product']['name'][0] if line['product'] else '?' }}
+            </div>
+            <div class="cart-item-info">
+              {% if line['product'] %}
+                <h3>{{ line['product']['name'] }}</h3>
+                <p>{{ line['product']['price']|peso }} each · {{ line['product']['stock'] }} in stock</p>
+              {% else %}
+                <h3>Unavailable product</h3>
+                <p>This item was removed from the catalog.</p>
+              {% endif %}
+              {% if not line['available'] %}
+                <p class="line-warning">{{ line['reason'] }}</p>
+              {% endif %}
+            </div>
+            {% if line['product'] %}
+              <form class="cart-qty-form" method="post" action="{{ url_for('student.cart_update') }}">
+                <input type="hidden" name="product_id" value="{{ line['product_id'] }}">
+                <label class="qty-field qty-field-labeled">
+                  <span>Qty</span>
+                  <input type="number" name="quantity" value="{{ line['quantity'] }}" min="0" max="{{ line['product']['stock'] }}" inputmode="numeric">
+                </label>
+                <button class="btn btn-ghost btn-tiny" type="submit">Update</button>
+              </form>
+              <div class="cart-line-total">
+                <strong>{{ line['subtotal']|peso }}</strong>
+                <form method="post" action="{{ url_for('student.cart_update') }}">
+                  <input type="hidden" name="product_id" value="{{ line['product_id'] }}">
+                  <input type="hidden" name="quantity" value="0">
+                  <button class="link-button link-danger" type="submit">Remove</button>
+                </form>
+              </div>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="cart-footnote">
+        <span aria-hidden="true">↶</span>
+        <p><strong>Undo stack:</strong> {{ cart['undo']|length }} recent cart state{{ '' if cart['undo']|length == 1 else 's' }} saved. Use “Undo last action” to pop the latest change.</p>
+      </div>
+    </section>
+
+    <aside class="summary-card">
+      <span class="eyebrow">Summary</span>
+      <h2>Order total</h2>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <strong>{{ subtotal|peso }}</strong>
+      </div>
+      <div class="summary-row">
+        <span>Payment</span>
+        <span class="badge badge-unpaid">Cash on pickup</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-total">
+        <span>Total</span>
+        <strong>{{ subtotal|peso }}</strong>
+      </div>
+      <p class="summary-note">Pay the vendor in cash when you collect your order.</p>
+
+      {% if all_available %}
+        <a class="btn btn-primary btn-block" href="{{ url_for('student.checkout') }}">Continue to checkout</a>
+      {% else %}
+        <button class="btn btn-disabled btn-block" type="button" disabled>Resolve unavailable items</button>
+        <p class="summary-note summary-warning">Update or remove flagged items before checkout.</p>
+      {% endif %}
+      <a class="btn btn-ghost btn-block" href="{{ url_for('student.stalls') }}">Keep browsing</a>
+
+      <div class="summary-rule">
+        <span aria-hidden="true">🍽️</span>
+        <p>One food stall per checkout. This keeps preparation organized and your food fresh.</p>
+      </div>
+    </aside>
+  </div>
+{% endif %}
+{% endblock %}
